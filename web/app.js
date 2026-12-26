@@ -36,10 +36,10 @@
   $("useList").innerHTML = USES.map(([who, what, stage]) => `<div><span class="stage-tag${/planned/i.test(stage) ? " later" : ""}">${stage}</span><p class="who">${who}</p><p class="muted small" style="margin:0">${what}</p></div>`).join("");
 
   const ROAD = [
-    ["Now", "Tested on 25 real nights. Heart leak meter, heart blip remover, channel health check, honest heartbeat finding and heart versus brain timing.", true],
+    ["Now", "Tested on 24 real nights. Open source on GitHub. Heart leak meter, heart blip remover, channel health check, honest heartbeat finding and heart versus brain timing.", true],
     ["Next", "Run all 108 CAP nights, including narcolepsy and epilepsy, and test other public sleep databases with different electrode layouts.", false],
     ["Then", "Train a small neural network on real nights, with the heart channel as its teacher, to catch fainter heartbeats. Let the web app save a cleaned recording.", false],
-    ["Later", "Open source release, Pro reports, and work with headband makers on electrode placement.", false],
+    ["Later", "Pro reports, and work with headband makers on electrode placement.", false],
   ];
   $("roadList").innerHTML = ROAD.map(([when, what, now]) => `<div class="${now ? "now" : ""}"><p class="when">${when}</p><p class="muted small">${what}</p></div>`).join("");
 
