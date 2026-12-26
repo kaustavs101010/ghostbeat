@@ -2,9 +2,17 @@
 
 **The heartbeat hidden in your brainwaves.** Every EEG recording carries a faint copy of the heart. Ghostbeat measures how much of it leaks into each channel, removes it, follows the heartbeat when the signal is strong enough, says plainly when it isn't, and times the heart against the brain when a sleeper stirs.
 
+**Try it: [kaustavs101010.github.io/ghostbeat](https://kaustavs101010.github.io/ghostbeat/)**. A real sleep lab night is built in, so it works with one press and no equipment.
+
 Made by Kaustav Sharma. Not a medical device. For research, education and wellness only.
 
 ![The Ghostbeat web app: a real sleep recording with each heartbeat found in the brainwave marked in red](docs/images/landing.png)
+
+## What you need
+
+- **To try it:** nothing. The web app has a real 30 minute night from the CAP Sleep Database and a made up practice night built in.
+- **For your own night:** a brainwave (EEG) recording, made with scalp electrodes. A stethoscope, smartwatch, ring or phone can't record brainwaves.
+- **Where recordings come from:** an overnight sleep study at a clinic (usually saved as EDF; you can usually ask for a copy), an EEG headset (Emotiv's EmotivPRO exports EDF; OpenBCI saves BDF, which Ghostbeat reads; Muse apps such as Mind Monitor save CSV that needs converting to EDF), or free public nights on [PhysioNet](https://physionet.org/).
 
 ## What it found on 24 real sleep nights
 
@@ -30,7 +38,7 @@ The web app opens with real brainwave snippets from a sleeping person, each line
 
 | Path | What it is |
 |---|---|
-| `web/` | The browser app. Reads EDF files inside the tab; nothing is uploaded. |
+| `web/` | The browser app. Reads EDF and BDF files inside the tab; nothing is uploaded. |
 | `ghostbeat/` | The Python toolkit: the same methods, plus batch reports, cleaning and the wake up timing. |
 | `tests/`, `web/tests/` | 44 Python tests and 16 browser code tests, run on every change. |
 | `results/cap24/` | Tables and charts from the 24 real nights. |

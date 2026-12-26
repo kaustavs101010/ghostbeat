@@ -4,3 +4,9 @@ Copyright 2026 Kaustav Sharma
 This product includes results derived from the CAP Sleep Database
 (doi:10.13026/C2VC79), published on PhysioNet under the Open Data
 Commons Attribution License v1.0.
+
+web/real-night-ins3.edf is a 30 minute excerpt (four channels) of night
+ins3 from the CAP Sleep Database, redistributed under the Open Data
+Commons Attribution License v1.0. Source: Terzano MG et al. (2001), Sleep
+Medicine 2:537-553; Goldberger AL et al. (2000), PhysioNet, Circulation
+101(23):e215-e220.

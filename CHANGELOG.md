@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 (26 Dec 2026): easy to try, honest about equipment
+- New "What you need" section: trying it needs nothing; your own night needs a brainwave (EEG) recording, not a stethoscope or smartwatch; where recordings come from (sleep clinics, Emotiv, OpenBCI, Muse, PhysioNet).
+- New built in real night: a 30 minute EDF excerpt of CAP night ins3, one press from the top of the page.
+- The web app now reads BDF (24 bit) files, the format OpenBCI and BioSemi save.
+- Link preview picture and tab icon; small fixes to charts and wording.
+
 ## 0.5.0 (26 Dec 2026): the finished web app
 - New landing page that says what Ghostbeat is for in the first screen, with a real sleep recording (CAP night ins3) in place of the practice night.
 - New "Watch the heart appear" demo: real brainwave snippets from CAP night n1 lined up on heartbeats, averaged live, with an ear referenced and a neighbour channel to compare.

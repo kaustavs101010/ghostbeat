@@ -11,6 +11,12 @@
 <title>Ghostbeat</title>
 <meta name="claude:search" content="Ghostbeat is a free, private browser tool for EEG and sleep recordings that finds the heart hidden in the brainwaves: a heart leak meter, a live demo of the heartbeat emerging from averaged brainwaves, beat finding with honest confidence and heart versus brain timing at wake ups. Drop in an EDF file or a practice night. Styled like ECG chart paper, with real results from 24 sleep lab nights.">
 <meta name="description" content="Ghostbeat finds the heart hidden in EEG recordings: how much leaks into each channel, the heartbeat itself when it is strong enough, and heart versus brain timing at wake ups. Free, open source and private: files are analysed in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ghostbeat: your brainwaves have a pulse">
+<meta property="og:description" content="A free, private browser tool that finds the heartbeat hidden in EEG and sleep recordings. Try it instantly on a real sleep lab night.">
+<meta property="og:image" content="https://kaustavs101010.github.io/ghostbeat/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -22,9 +28,9 @@
       ghostbeat
     </a>
     <nav class="menu" aria-label="Sections">
-      <a href="#idea">The idea</a><a href="#app">Try it</a><a href="#real">Real results</a><a href="#method">Method</a><a href="#privacy">Privacy</a><a href="#open">Open source</a><a href="#faq">FAQ</a>
+      <a href="#idea">The idea</a><a href="#need">What you need</a><a href="#app">Try it</a><a href="#real">Real results</a><a href="#method">Method</a><a href="#privacy">Privacy</a><a href="#open">Open source</a><a href="#faq">FAQ</a>
     </nav>
-    <a class="btn primary" href="#app">Try it free</a>
+    <a class="btn primary" href="#app" data-sample="real">Try a real night</a>
   </div>
 </header>
 
@@ -37,8 +43,8 @@
       </div>
       <div>
         <p class="lead">Every heartbeat sends a faint electric echo up to the scalp, so every brain recording carries a hidden copy of the heart. Ghostbeat measures how much of it leaks into each channel, removes it, and follows the heartbeat from brainwaves alone when the signal is strong enough. Your file never leaves your browser.</p>
-        <div class="row"><a class="btn primary" href="#app">Analyse a recording</a><a class="btn" href="#idea">See how it works</a></div>
-        <p class="for tiny muted">Built for sleep labs, EEG researchers, wearable makers and students.</p>
+        <div class="row"><a class="btn primary" href="#app" data-sample="real">Try it on a real night</a><a class="btn" href="#idea">See how it works</a></div>
+        <p class="for tiny muted">Trying it needs nothing: a real sleep lab night is built in. Your own night needs a brainwave (EEG) recording. <a href="#need">What that means</a>.</p>
       </div>
     </div>
   </section>
@@ -108,6 +114,35 @@
         <p class="muted">Ghostbeat started as one question about the heart. It became a practical check for anyone who records brainwaves. Each use is marked with where it stands today.</p>
       </div>
       <div class="uses" id="useList"></div>
+
+      <div class="need" id="need">
+        <div class="head">
+          <h2>What you need</h2>
+          <p class="muted">The honest answer to the first question everyone asks: how would I record this?</p>
+        </div>
+        <div class="need-grid">
+          <div class="need-card hi">
+            <span class="tag">To try it</span>
+            <p class="who">Nothing.</p>
+            <p>Two nights are built in: a real 30 minute stretch from a sleep lab, with its heart sensor to check against, and a made up practice night. One press, a few seconds.</p>
+            <a class="btn primary" href="#app" data-sample="real">Try the real night</a>
+          </div>
+          <div class="need-card">
+            <span class="tag">For your own night</span>
+            <p class="who">A brainwave recording.</p>
+            <p>That means EEG: small electrodes on the scalp that record the brain's electrical activity. No stethoscope is involved. A smartwatch, ring or phone can't do it either, because they measure pulse and movement, not brainwaves. Most people don't own EEG gear, and that's fine.</p>
+          </div>
+          <div class="need-card">
+            <span class="tag">Where recordings come from</span>
+            <ul class="src">
+              <li><b>A sleep clinic study.</b> An overnight sleep study records brainwaves and heart together, usually saved as EDF. You can usually ask the clinic for a copy of your own recording.</li>
+              <li><b>An EEG headset.</b> Emotiv's EmotivPRO software exports EDF. OpenBCI's software saves BDF, which Ghostbeat reads too. Muse headbands record raw EEG through third party apps such as Mind Monitor, which save spreadsheets (CSV) that need converting to EDF first.</li>
+              <li><b>Free public nights.</b> PhysioNet shares thousands of real sleep recordings, such as the <a href="https://physionet.org/content/capslpdb/1.0.0/" rel="noopener">CAP Sleep Database</a> used here and <a href="https://physionet.org/content/sleep-edfx/1.0.0/" rel="noopener">Sleep-EDF</a>.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="tiny muted need-note">Headsets with few electrodes often carry less heart signal than a sleep lab cap. Ghostbeat's heart leak meter shows how much each channel has, so you'll know what your device can do.</p>
+      </div>
     </div>
   </section>
 
@@ -116,7 +151,7 @@
     <div class="wrap">
       <div class="head">
         <h2>Analyse a recording</h2>
-        <p class="muted">Choose a sleep or EEG recording saved as EDF, the format most labs and many headbands export. It is read inside this browser tab. Nothing is uploaded.</p>
+        <p class="muted">Start with a built in night, or choose your own EEG recording (EDF or BDF). Everything runs inside this browser tab. Nothing is uploaded.</p>
       </div>
 
       <div class="app">
@@ -128,15 +163,24 @@
 
         <!-- step 1 -->
         <div class="panel" id="pChoose">
-          <label class="drop" id="drop" for="file" tabindex="0">
-            <input type="file" id="file" accept=".edf,.EDF">
-            <span class="big">Drop an EDF file here</span>
-            <span class="muted small">or press to choose one from this device</span>
-          </label>
-          <div class="row" style="margin-top:18px">
-            <button class="btn" id="practice" type="button">Use a practice night instead</button>
-            <span class="tiny muted">A made up 40 minute night with known answers.</span>
+          <div class="samples">
+            <button class="sample main" id="realNight" type="button">
+              <span class="tag">Real · recommended</span>
+              <span class="big">Try a real sleep lab night</span>
+              <span class="muted small">30 minutes from the CAP Sleep Database, with a heart sensor to check every beat against.</span>
+            </button>
+            <button class="sample" id="practice" type="button">
+              <span class="tag">Made up</span>
+              <span class="big">Practice night</span>
+              <span class="muted small">40 minutes built with known answers, including planted wake ups.</span>
+            </button>
           </div>
+          <p class="or tiny muted">or use your own recording</p>
+          <label class="drop" id="drop" for="file" tabindex="0">
+            <input type="file" id="file" accept=".edf,.EDF,.bdf,.BDF">
+            <span class="big">Drop an EDF or BDF file here</span>
+            <span class="muted small">or press to choose one from this device. <a href="#need">No recording?</a></span>
+          </label>
           <div class="facts">
             <div><b>Private</b>Read in this tab only. Close it and it's gone.</div>
             <div><b>Four reports</b>Channel health, heart leak, the hidden heartbeat, and the heart through the night.</div>
@@ -307,7 +351,7 @@ ghostbeat clean night.edf night_clean.edf</code></pre>
         </div>
         <div class="tool">
           <p class="tiny muted">Cite it</p>
-          <p class="cite" id="citeText">Sharma, K. (2026). Ghostbeat: the heartbeat hidden in sleep EEG (version 0.5.0). Software. Results use the CAP Sleep Database (Terzano and colleagues, 2001; doi:10.13026/C2VC79) on PhysioNet.</p>
+          <p class="cite" id="citeText">Sharma, K. (2026). Ghostbeat: the heartbeat hidden in sleep EEG (version 0.5.1). Software. Results use the CAP Sleep Database (Terzano and colleagues, 2001; doi:10.13026/C2VC79) on PhysioNet.</p>
           <div class="row"><button class="btn quiet" id="copyCite" type="button">Copy citation</button><a class="btn quiet" href="https://github.com/kaustavs101010/ghostbeat" rel="noopener">Code on GitHub</a><span class="tiny muted" id="citeMsg" aria-live="polite"></span></div>
         </div>
       </div>

@@ -190,3 +190,26 @@ test("ECG beats stay on one wave when up and down swings are the same size", () 
   const sd = Math.sqrt(lags.reduce((a, b) => a + (b - m) ** 2, 0) / lags.length);
   assert.ok(sd < 0.005, `timing spread ${sd}`);
 });
+
+test("reads 24 bit BDF files (BioSemi, OpenBCI) with the right values", () => {
+  const fs = 256, n = fs * 4, data = new Float32Array(n);
+  for (let i = 0; i < n; i++) data[i] = 400 * Math.sin(i / 9) - 123.4;
+  const pad = (s, len) => (String(s) + " ".repeat(len)).slice(0, len);
+  let h = "\xffBIOSEMI" + pad("x", 80) + pad("x", 80) + pad("01.01.26", 8) + pad("23.00.00", 8) +
+          pad(512, 8) + pad("24BIT", 44) + pad(4, 8) + pad(1, 8) + pad(1, 4) +
+          pad("C4-A1", 16) + pad("", 80) + pad("uV", 8) + pad(-262144, 8) + pad(262143, 8) +
+          pad(-8388608, 8) + pad(8388607, 8) + pad("", 80) + pad(fs, 8) + pad("", 32);
+  const head = Buffer.from(h, "latin1"), body = Buffer.alloc(3 * n);
+  const gain = (262143 + 262144) / (8388607 + 8388608);
+  for (let i = 0; i < n; i++) {
+    let v = Math.round((data[i] + 262144) / gain - 8388608);
+    if (v < 0) v += 1 << 24;
+    body[3 * i] = v & 255; body[3 * i + 1] = (v >> 8) & 255; body[3 * i + 2] = (v >> 16) & 255;
+  }
+  const b = Buffer.concat([head, body]);
+  const e = G.readEDF(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+  assert.equal(e.signals.length, 1); assert.equal(e.signals[0].fs, fs); assert.equal(e.durationS, 4);
+  const x = e.read(0);
+  let worst = 0; for (let i = 0; i < n; i++) worst = Math.max(worst, Math.abs(x[i] - data[i]));
+  assert.ok(worst < 0.05, `max error ${worst}`);
+});

@@ -38,7 +38,6 @@
     if (!(buf instanceof ArrayBuffer)) throw new GhostbeatError("Expected file data.");
     if (buf.byteLength < 256) throw new GhostbeatError("This file is too small to be an EDF recording.");
     const u8 = new Uint8Array(buf);
-    if (u8[0] === 0xff) throw new GhostbeatError("This looks like a BDF (24 bit) file. Only EDF is supported for now.");
     const text = (a, n) => {
       let s = "";
       for (let i = a; i < a + n; i++) { const c = u8[i]; s += c >= 32 && c < 127 ? String.fromCharCode(c) : " "; }
@@ -54,14 +53,17 @@
       if (s === "" || !Number.isFinite(v)) throw new GhostbeatError(`This is not a valid EDF file (bad ${what}).`);
       return v;
     };
-    if (text(0, 8) !== "0") throw new GhostbeatError("This is not an EDF file (wrong version field).");
+    // EDF stores 16 bit samples. BDF (BioSemi, OpenBCI) is the same layout with 24 bit samples.
+    const isBDF = u8[0] === 0xff && text(1, 7) === "BIOSEMI";
+    if (!isBDF && text(0, 8) !== "0") throw new GhostbeatError("This is not an EDF or BDF file (wrong version field).");
+    const bps = isBDF ? 3 : 2;
 
     const warnings = [];
     const ns = int(252, 4, "channel count");
     if (ns < 1 || ns > LIMITS.maxSignals) throw new GhostbeatError(`This file says it has ${ns} channels, which is not supported.`);
     const headerBytes = 256 + ns * 256;
     if (buf.byteLength < headerBytes) throw new GhostbeatError("This EDF file is cut short inside its header.");
-    if (/^EDF\+D/.test(text(192, 44))) warnings.push("This recording has gaps (EDF+D). Times after a gap may be shifted.");
+    if (/^[EB]DF\+D/.test(text(192, 44))) warnings.push("This recording has gaps (EDF+D). Times after a gap may be shifted.");
     const recDur = num(text(244, 8), "record duration");
     if (!(recDur > 0)) throw new GhostbeatError("This EDF file has an invalid record duration.");
 
@@ -75,7 +77,7 @@
     let patched = false;
     const soft = (s, d) => { const v = Number(s); if (s === "" || !Number.isFinite(v)) { patched = true; return d; } return v; };
     const pmin = field(8).map(s => soft(s, NaN)), pmax = field(8).map(s => soft(s, NaN));
-    const dmin = field(8).map(s => soft(s, -32768)), dmax = field(8).map(s => soft(s, 32767));
+    const dmin = field(8).map(s => soft(s, isBDF ? -8388608 : -32768)), dmax = field(8).map(s => soft(s, isBDF ? 8388607 : 32767));
     field(80);                                    // prefiltering, not needed
     const spr = field(8).map(s => num(s, "samples per record"));
     if (spr.some(v => !Number.isInteger(v) || v < 1 || v > LIMITS.maxSamplesPerRecord)) {
@@ -83,7 +85,7 @@
     }
 
     const recSamples = spr.reduce((a, b) => a + b, 0);
-    const fitRecords = Math.floor((buf.byteLength - headerBytes) / (2 * recSamples));
+    const fitRecords = Math.floor((buf.byteLength - headerBytes) / (bps * recSamples));
     const declared = parseInt(text(236, 8), 10);
     const nrec = Number.isFinite(declared) && declared > 0 ? Math.min(declared, fitRecords) : fitRecords;
     if (Number.isFinite(declared) && declared > fitRecords) warnings.push("The file is shorter than its header says. The part that exists was used.");
@@ -108,8 +110,16 @@
       const recs = Math.min(nrec, Math.ceil(maxS / recDur));
       const out = new Float32Array(spr[i] * recs);
       for (let r = 0; r < recs; r++) {
-        const base = (r * recSamples + before[i]) * 2;
-        for (let j = 0; j < spr[i]; j++) out[r * spr[i] + j] = dv.getInt16(base + j * 2, true) * s.gain + s.offset;
+        const base = (r * recSamples + before[i]) * bps;
+        if (bps === 2) {
+          for (let j = 0; j < spr[i]; j++) out[r * spr[i] + j] = dv.getInt16(base + j * 2, true) * s.gain + s.offset;
+        } else {
+          for (let j = 0; j < spr[i]; j++) {
+            const k = base + j * 3;
+            const v = (dv.getUint8(k) | (dv.getUint8(k + 1) << 8) | (dv.getInt8(k + 2) << 16));
+            out[r * spr[i] + j] = v * s.gain + s.offset;
+          }
+        }
       }
       return out;
     }

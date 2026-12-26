@@ -45,9 +45,10 @@
 
   const FAQ = [
     ["Is Ghostbeat a medical device?", "No. It doesn't diagnose, treat or monitor any condition. It is for wellness, education and research."],
-    ["Which files work?", "EDF and EDF+ files, the standard format for sleep studies and many EEG headbands, up to 2 GB. Channels need at least 100 samples a second and a minute of recording."],
+    ["Do I need special equipment?", "Not to try it: a real sleep lab night and a practice night are built in. To analyse your own night you need a brainwave (EEG) recording, made with scalp electrodes at a sleep clinic or with an EEG headset such as Emotiv, OpenBCI or Muse. A stethoscope, smartwatch or phone can't record brainwaves."],
+    ["Which files work?", "EDF, EDF+ and BDF files (BDF is the 24 bit version used by OpenBCI and BioSemi), the standard formats for sleep studies and EEG headsets, up to 2 GB. Channels need at least 100 samples a second and a minute of recording."],
     ["Does my file get uploaded?", "No. It is read inside this browser tab. The page's security policy blocks it from talking to any other server, and nothing is stored after you close the tab."],
-    ["How accurate is it?", "It depends on how strong the heart is in your brain channels. On practice nights, where the heart signal is strong, it finds about 98% of heartbeats. On 25 real lab nights it was usually too faint to catch beat by beat, so Ghostbeat marked those nights unsure. On nights where it was sure, it was right almost every time. If your file has a heart channel, Ghostbeat checks itself against it and shows the heart leak for every channel."],
+    ["How accurate is it?", "It depends on how strong the heart is in your brain channels. On practice nights, where the heart signal is strong, it finds about 98% of heartbeats. On 24 real lab nights it was usually too faint to catch beat by beat, so Ghostbeat marked those nights unsure. On nights where it was sure, it was right almost every time. If your file has a heart channel, Ghostbeat checks itself against it and shows the heart leak for every channel."],
     ["Can it remove the heart from my EEG?", "Yes, with the Python toolkit: ghostbeat clean in.edf out.edf saves a copy with the heart blip removed from every brain channel, using the file's own heart channel. The original file is never changed."],
     ["What does the health check look for?", "Flat channels (a loose or dead electrode), clipping (the signal hitting its limits), mains hum at 50 or 60 Hz, and the heart leaking into a brain channel."],
     ["Why does one electrode work better than others?", "A channel measured against the ear or mastoid (such as C4-A1) picks up the heart's electric field far more than one measured between two nearby scalp spots (such as C4-P4). Ghostbeat tries those channels first."],
@@ -121,7 +122,7 @@
     const rule = cssVar("--rule");
     let g = "";
     for (let v = Math.ceil(x0 / xStep) * xStep; v <= x1; v += xStep) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="${rule}"/><text x="${X(v)}" y="${H - 9}" text-anchor="middle">${esc(xFmt(v))}</text>`;
-    for (let k = 0; k <= 4; k++) { const v = y0 + ((y1 - y0) * k) / 4; g += `<text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(0)}</text>`; }
+    for (let k = 0; k <= 4; k++) { const v = y0 + ((y1 - y0) * k) / 4; g += `<text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${(Math.round(v) || 0).toFixed(0)}</text>`; }
     if (yLabel) g += `<text x="${m.l}" y="12">${esc(yLabel)}</text>`;
     if (vline !== undefined) g += `<line x1="${X(vline)}" x2="${X(vline)}" y1="${m.t}" y2="${H - m.b}" stroke="${cssVar("--ink")}" stroke-dasharray="4 5"/><text x="${X(vline) + 6}" y="${m.t + 12}">${esc(vlabel)}</text>`;
     for (const s of series) {
@@ -331,7 +332,7 @@
   /** Validate a chosen file before reading a single byte of it. */
   function checkFile(f) {
     if (!f) return "No file was chosen.";
-    if (!/\.edf$/i.test(f.name)) return "Ghostbeat reads EDF files (ending in .edf). Most sleep labs and EEG headbands can export this format.";
+    if (!/\.(edf|bdf)$/i.test(f.name)) return "Ghostbeat reads EDF and BDF files (ending in .edf or .bdf), the formats sleep labs and most EEG headsets export. No file yet? Try the real night that's built in.";
     if (f.size < 512) return "This file is too small to be a recording.";
     if (f.size > MAX_BYTES) return `This file is ${fmtBytes(f.size)}. The browser app takes up to 2 GB. The Python toolkit can handle bigger files.`;
     return null;
@@ -489,7 +490,7 @@
   // Stop browsers from opening a file dropped anywhere else on the page.
   ["dragover", "drop"].forEach((k) => window.addEventListener(k, (e) => { if (!drop.contains(e.target)) e.preventDefault(); }));
 
-  $("practice").addEventListener("click", async () => {
+  async function practiceNight() {
     show(2); $("wName").textContent = "Practice night"; $("wSize").textContent = "made up, 40 minutes"; progress(0.01, "Loading the practice night");
     try {
       const r = await fetch("practice-night.json"); if (!r.ok) throw new Error();
@@ -497,7 +498,20 @@
       for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
       run(u.buffer, "the practice night");
     } catch { fail("The practice night didn't load. Reloading the page usually fixes this."); }
-  });
+  }
+  async function realNight() {
+    show(2); $("wName").textContent = "Real sleep lab night"; $("wSize").textContent = "CAP Sleep Database, night ins3, 30 minutes"; progress(0.01, "Loading the real night");
+    try {
+      const r = await fetch("real-night-ins3.edf"); if (!r.ok) throw new Error();
+      run(await r.arrayBuffer(), "the real night");
+    } catch { fail("The real night didn't load. Reloading the page usually fixes this."); }
+  }
+  $("practice").addEventListener("click", practiceNight);
+  $("realNight").addEventListener("click", realNight);
+  // "Try a real night" buttons elsewhere on the page jump to the app and start it.
+  document.querySelectorAll("[data-sample='real']").forEach((a) => a.addEventListener("click", () => {
+    if (!$("pChoose").hidden) realNight();
+  }));
 
   // Redraw charts when the viewer switches light and dark.
   new MutationObserver(() => { drawWake(); drawNight(); drawLeak(); drawRealChart(); drawLeakScatter(); drawAvg(); if (demo) drawPlanted(); drawStrip(); })
