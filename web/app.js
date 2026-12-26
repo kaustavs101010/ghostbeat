@@ -413,7 +413,7 @@
       }).join("")}</tbody>`;
       const top = lk[0], strong = lk.filter((c) => c.level === "strong" || c.level === "clear");
       $("rLeakNote").textContent = strong.length
-        ? `${strong.length} of ${lk.length} brain channels carry a clear heart blip. ${top.label} carries the most: its heart blip is ${rel(top.leakRatio)} the size of its normal brainwaves. Clean these channels (the toolkit's clean command does it) or leave them out before brain analysis.`
+        ? `${strong.length} of ${lk.length} brain channels ${strong.length === 1 ? "carries" : "carry"} a clear heart blip. ${top.label} carries the most: its heart blip is ${rel(top.leakRatio)} the size of its normal brainwaves. Clean these channels (the toolkit's clean command does it) or leave them out before brain analysis.`
         : `No brain channel carries much of the heart. ${top.label} carries the most: its heart blip is ${rel(top.leakRatio)} the size of its normal brainwaves.`;
     }
     drawLeak();
