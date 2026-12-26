@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+title: "Ghostbeat: the heartbeat hidden in sleep EEG"
+message: "If you use Ghostbeat, please cite it as below."
+type: software
+authors:
+  - family-names: Sharma
+    given-names: Kaustav
+    affiliation: "Monash University (student project)"
+version: 0.5.0
+license: Apache-2.0
+date-released: 2026-12-26
+keywords:
+  - EEG
+  - ECG
+  - sleep
+  - cardiac artifact
+  - heart rate
+  - CAP Sleep Database
+references:
+  - type: data
+    title: "CAP Sleep Database"
+    authors:
+      - family-names: Terzano
+        given-names: Mario Giovanni
+    publisher:
+      name: PhysioNet
+    doi: 10.13026/C2VC79
+  - type: article
+    title: "PhysioBank, PhysioToolkit, and PhysioNet: components of a new research resource for complex physiologic signals"
+    authors:
+      - family-names: Goldberger
+        given-names: Ary L.
+    journal: Circulation
+    year: 2000
+    doi: 10.1161/01.CIR.101.23.e215

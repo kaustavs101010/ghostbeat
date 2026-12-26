@@ -1,0 +1,2 @@
+group_a,group_b,nights_a,nights_b,median_a_s,median_b_s,p_value,plain
+healthy,insomnia,15,9,0.3053423660043,0.3839570587572111,0.9524515354386665,no clear difference

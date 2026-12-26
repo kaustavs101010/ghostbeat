@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Security: plugins, base tag tricks and form posts are blocked here. The full
+     network lock (scripts and requests only to this site) is sent as an HTTP
+     header by the host; see _headers and SECURITY.md. -->
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Ghostbeat</title>
+<meta name="claude:search" content="Ghostbeat is a free, private browser tool for EEG and sleep recordings that finds the heart hidden in the brainwaves: a heart leak meter, a live demo of the heartbeat emerging from averaged brainwaves, beat finding with honest confidence and heart versus brain timing at wake ups. Drop in an EDF file or a practice night. Styled like ECG chart paper, with real results from 24 sleep lab nights.">
+<meta name="description" content="Ghostbeat finds the heart hidden in EEG recordings: how much leaks into each channel, the heartbeat itself when it is strong enough, and heart versus brain timing at wake ups. Free, open source and private: files are analysed in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Ghostbeat home">
+      <svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1 12h7l2.5-6 3.5 12 3-14 2.5 8h9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="4" r="2.2" fill="#d3203b"/></svg>
+      ghostbeat
+    </a>
+    <nav class="menu" aria-label="Sections">
+      <a href="#idea">The idea</a><a href="#app">Try it</a><a href="#real">Real results</a><a href="#method">Method</a><a href="#privacy">Privacy</a><a href="#open">Open source</a><a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn primary" href="#app">Try it free</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="band hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">A free tool for EEG and sleep recordings</p>
+        <h1>Your brainwaves <em>have a pulse.</em></h1>
+      </div>
+      <div>
+        <p class="lead">Every heartbeat sends a faint electric echo up to the scalp, so every brain recording carries a hidden copy of the heart. Ghostbeat measures how much of it leaks into each channel, removes it, and follows the heartbeat from brainwaves alone when the signal is strong enough. Your file never leaves your browser.</p>
+        <div class="row"><a class="btn primary" href="#app">Analyse a recording</a><a class="btn" href="#idea">See how it works</a></div>
+        <p class="for tiny muted">Built for sleep labs, EEG researchers, wearable makers and students.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="A real brainwave recording with the hidden heartbeat marked">
+    <div class="strip">
+      <canvas id="scope" aria-hidden="true"></canvas>
+      <span class="trace-label eeg">Brainwave, electrode <b id="chLabel">C4-A1</b></span>
+      <span class="trace-label ecg">Heart sensor, shown only to check</span>
+      <div class="readout">
+        <span class="chip"><span class="dot"></span><b id="bpm">60</b> bpm found in the brainwave</span>
+        <span class="chip" id="srcChip">Real sleep recording</span>
+      </div>
+    </div>
+    <div class="strip-caption">
+      <span id="stripCaption"><b>Figure 1.</b> A real night from the CAP Sleep Database. Each red mark is a heartbeat Ghostbeat found in the brainwave alone, and each one lines up with a beat on the heart sensor below. This is one of the clearest stretches, from one of the 5 nights in 24 where the heart was strong enough to follow.</span>
+      <button id="toggleMarks" type="button" aria-pressed="true">Hide the heartbeat</button>
+    </div>
+  </section>
+
+  <section class="figures wrap" aria-label="Key results so far" id="figures">
+    <div><b class="red" data-r="fig1">24</b><span class="muted small" data-r="fig1Text">real sleep lab nights tested, each checked against a real heart sensor</span></div>
+    <div><b data-r="fig2">5 of 24</b><span class="muted small" data-r="fig2Text">nights had a heart signal strong enough to follow beat by beat. On the rest Ghostbeat says it isn't sure instead of guessing</span></div>
+    <div><b class="red" data-r="fig3">93%</b><span class="muted small" data-r="fig3Text">of heartbeats right (median) in the stretches Ghostbeat marked sure</span></div>
+  </section>
+
+  <!-- ===================== THE IDEA ===================== -->
+  <section class="band" id="idea">
+    <div class="wrap">
+      <div class="head">
+        <h2>One heartbeat is invisible. <em>Three hundred are not.</em></h2>
+        <p class="muted">Below are real brainwave snippets from a sleeping person, each one lined up on a heartbeat. Add more beats and watch what happens.</p>
+      </div>
+      <div class="idea">
+        <figure class="scopebox">
+          <canvas id="avgCanvas" role="img" aria-label="Brainwave snippets lined up on heartbeats, with their average drawn in red"></canvas>
+          <div class="controls">
+            <div class="seg" role="group" aria-label="Electrode">
+              <button type="button" class="on" data-ch="C4-A1" aria-pressed="true">C4-A1, ear reference</button>
+              <button type="button" data-ch="C4-P4" aria-pressed="false">C4-P4, neighbour</button>
+            </div>
+            <label class="slider"><span>Beats averaged <output id="nOut">1</output></span>
+              <input id="nBeats" type="range" min="1" max="400" value="1" step="1"></label>
+            <button class="btn quiet" id="playAvg" type="button">Play</button>
+          </div>
+          <div class="avg-read" aria-live="polite">
+            <div><span class="tiny muted">Heart blip</span><b id="blipOut">0.0 µV</b></div>
+            <div><span class="tiny muted">Leftover brainwave</span><b id="noiseOut">0.0 µV</b></div>
+            <div><span class="tiny muted">Heart leak</span><b id="leakOut">0.0x</b></div>
+          </div>
+          <figcaption><b>Figure 2.</b> Real night n1 from the CAP Sleep Database. Grey: single snippets. Red: their average. Brainwaves aren't timed to the heart, so they cancel out as more beats are added (the leftover shrinks with the square root of the count). The heart's blip is the same every time, so it stays.</figcaption>
+        </figure>
+        <div class="idea-text">
+          <div><span class="num">1</span><h3>Why the heart is there</h3><p class="muted small">Each beat sends an electrical wave through the whole body. Scalp electrodes pick it up as a blip about 10 millionths of a volt high, the same size as the brainwaves themselves.</p></div>
+          <div><span class="num">2</span><h3>Why some electrodes see more</h3><p class="muted small">A channel measured against the ear (C4-A1) spans a long stretch of the heart's field. Two neighbouring scalp spots (C4-P4) see nearly the same field, so most of it cancels. Try both.</p></div>
+          <div><span class="num">3</span><h3>What Ghostbeat does with it</h3><p class="muted small">It measures this leak in every channel, removes it for clean brain analysis, and follows single beats only when the blip is big enough, at least about 1.6 times the brainwaves.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== USES ===================== -->
+  <section class="band alt" id="uses">
+    <div class="wrap">
+      <div class="head">
+        <h2>Who it's for</h2>
+        <p class="muted">Ghostbeat started as one question about the heart. It became a practical check for anyone who records brainwaves. Each use is marked with where it stands today.</p>
+      </div>
+      <div class="uses" id="useList"></div>
+    </div>
+  </section>
+
+  <!-- ===================== APP ===================== -->
+  <section class="band" id="app">
+    <div class="wrap">
+      <div class="head">
+        <h2>Analyse a recording</h2>
+        <p class="muted">Choose a sleep or EEG recording saved as EDF, the format most labs and many headbands export. It is read inside this browser tab. Nothing is uploaded.</p>
+      </div>
+
+      <div class="app">
+        <ol class="steps" id="steps" aria-label="Progress">
+          <li class="on" data-step="1"><span class="n">1</span><span>Choose a recording</span></li>
+          <li data-step="2"><span class="n">2</span><span>Analyse</span></li>
+          <li data-step="3"><span class="n">3</span><span>Read the results</span></li>
+        </ol>
+
+        <!-- step 1 -->
+        <div class="panel" id="pChoose">
+          <label class="drop" id="drop" for="file" tabindex="0">
+            <input type="file" id="file" accept=".edf,.EDF">
+            <span class="big">Drop an EDF file here</span>
+            <span class="muted small">or press to choose one from this device</span>
+          </label>
+          <div class="row" style="margin-top:18px">
+            <button class="btn" id="practice" type="button">Use a practice night instead</button>
+            <span class="tiny muted">A made up 40 minute night with known answers.</span>
+          </div>
+          <div class="facts">
+            <div><b>Private</b>Read in this tab only. Close it and it's gone.</div>
+            <div><b>Four reports</b>Channel health, heart leak, the hidden heartbeat, and the heart through the night.</div>
+            <div><b>Honest by design</b>Heartbeats are only shown where Ghostbeat is sure of them.</div>
+          </div>
+        </div>
+
+        <!-- step 2 -->
+        <div class="panel" id="pWork" hidden>
+          <div class="file-line"><span class="name" id="wName">recording.edf</span><span class="muted small" id="wSize"></span></div>
+          <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><i id="meterFill"></i></div>
+          <div class="stage"><span id="wStage" aria-live="polite">Starting</span><b id="wPct">0%</b></div>
+          <div class="actions"><button class="btn quiet" id="cancel" type="button">Stop</button></div>
+        </div>
+
+        <!-- step 3 -->
+        <div class="panel" id="pDone" hidden>
+          <p class="answer" id="rAnswer"></p>
+          <div class="tiles" id="rTiles"></div>
+          <svg class="chart" id="rChart" role="img" aria-label="Heart rate across the recording"></svg>
+          <div class="legend" id="rLegend"></div>
+          <div id="rNotes"></div>
+          <div class="scroll"><table class="stack" id="rTable"></table></div>
+          <div class="report" id="rHealthWrap">
+            <h3>Recording health check</h3>
+            <p class="muted small" id="rHealthNote">Every channel, checked for the problems that most often spoil EEG analysis.</p>
+            <div class="scroll"><table class="stack" id="rHealth"></table></div>
+          </div>
+          <div class="report" id="rLeakWrap" hidden>
+            <h3>Heart leak meter</h3>
+            <p class="muted small" id="rLeakNote">How much of the heart shows up in each brain channel, measured by averaging every channel around the real heartbeats.</p>
+            <svg class="chart" id="rLeakChart" role="img" aria-label="The average heart blip in the most affected brain channel" style="height:200px"></svg>
+            <div class="scroll"><table class="stack" id="rLeak"></table></div>
+          </div>
+          <div class="report" id="rRhythmWrap" hidden>
+            <h3>Heart through the night</h3>
+            <p class="muted small">From the file's own heart channel. Wellness numbers, not a medical measurement.</p>
+            <div class="tiles" id="rRhythm"></div>
+          </div>
+          <div class="row actions">
+            <button class="btn primary" id="copy" type="button">Copy results</button>
+            <button class="btn" id="again" type="button">Analyse another</button>
+            <span class="tiny muted" id="copyMsg" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- error -->
+        <div class="panel" id="pError" hidden>
+          <p class="error-big">That file didn't work.</p>
+          <p class="muted" id="eMsg"></p>
+          <div class="row actions"><button class="btn primary" id="retry" type="button">Choose another file</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== REAL DATA ===================== -->
+  <section class="band alt" id="real">
+    <div class="wrap">
+      <div class="head">
+        <h2>What <span data-r="nights">24</span> real nights showed</h2>
+        <p class="muted">Ghostbeat was tested on <span data-r="nights">24</span> nights from the CAP Sleep Database: <span data-r="healthy">15</span> healthy sleepers and <span data-r="insomnia">9</span> people with insomnia, each with a real heart sensor to check against. Some results are good news. Some are not, and they are shown just the same.</p>
+      </div>
+      <div class="lessons">
+        <div><span class="kicker">Clear</span><h3>The heart is in the brainwaves</h3><p class="muted small" data-r="leakText">Averaged over a night, ear referenced channels such as C4-A1 carried a clear heart blip on most nights. Neighbour to neighbour channels carried much less.</p></div>
+        <div><span class="kicker">Hard</span><h3>Too faint to catch beat by beat</h3><p class="muted small" data-r="beatsText">On most nights single heartbeats were buried in the brainwaves, even for the best method tried. So Ghostbeat says unsure instead of guessing.</p></div>
+        <div><span class="kicker">Honest</span><h3>Sure means sure</h3><p class="muted small" data-r="sureText">Where the heart signal was strong, Ghostbeat was sure for most of the night and almost always right.</p></div>
+        <div><span class="kicker">Open</span><h3>Check it yourself</h3><p class="muted small">The nights are public, and every table and chart here can be rebuilt from them with the open toolkit. The code has 44 Python and 16 browser tests.</p></div>
+      </div>
+      <figure style="margin:clamp(28px,4vw,48px) 0 0">
+        <svg class="chart" id="leakChart" role="img" aria-label="For each real night, heart leak against how much of the night had a sure heartbeat" style="height:300px"></svg>
+        <figcaption><b>Figure 3.</b> One dot per real night. The bigger the heart blip next to the brainwaves (the heart leak), the more of the night Ghostbeat could follow the heartbeat. Below about <span data-r="leakThreshold">1.6</span> times, it never could, and it said so.</figcaption>
+      </figure>
+      <div class="split" style="margin-top:clamp(28px,4vw,48px)">
+        <figure>
+          <svg class="chart" id="realChart" role="img" aria-label="Average heart rate and brain activity around wake ups in real nights" style="height:320px"></svg>
+          <div class="legend"><span style="--c:var(--red)">Heart rate, healthy</span><span style="--c:#b0626e">Heart rate, insomnia</span><span style="--c:var(--trace)">Brain activity, all nights</span></div>
+          <figcaption><b>Figure 4.</b> Real nights: the average of <span data-r="events">all the</span> brief wake ups the experts marked. Time 0 is the expert's mark.</figcaption>
+        </figure>
+        <div>
+          <h3>Does the heart wake first? Not on these nights.</h3>
+          <p class="muted small" data-r="wakeText">On average the brainwaves quickened right at the expert's mark and the heart rate rose about a second later, in both groups.</p>
+          <div class="bars" id="realBars"></div>
+        </div>
+      </div>
+      <p class="tiny muted">Data: CAP Sleep Database (Terzano and colleagues, 2001) on PhysioNet, Open Data Commons Attribution licence. Ranges are 95% intervals from resampling nights.</p>
+    </div>
+  </section>
+
+  <!-- ===================== METHOD ===================== -->
+  <section class="band" id="method">
+    <div class="wrap">
+      <div class="head">
+        <h2>How it works</h2>
+        <p class="muted">Brainwaves wander. The heart keeps time. That one difference does all the work.</p>
+      </div>
+      <div class="method">
+        <div>
+          <svg viewBox="0 0 200 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1" opacity=".3"><path d="M10 40 Q30 20 50 38 T90 30 T130 44 T190 34"/><path d="M10 30 Q30 50 50 28 T90 42 T130 26 T190 40"/><path d="M10 36 Q30 30 50 44 T90 24 T130 38 T190 30"/></g><path d="M10 36h70l6-24 10 40 8-20h86" fill="none" stroke="#d3203b" stroke-width="2.4"/></svg>
+          <h3>Measure the leak</h3><p class="muted small">With a heart sensor in the file, average every channel around each real beat. What's left is the heart's blip, sized against the brainwaves.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 200 64" aria-hidden="true"><path d="M0 40 Q10 20 20 38 T40 30 T60 44 T80 28 T100 40 T120 26 T140 42 T160 30 T180 38 T200 32" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="#d3203b" stroke-width="2"><path d="M22 8v48M72 8v48M122 8v48M172 8v48"/></g></svg>
+          <h3>Listen for a rhythm</h3><p class="muted small">Without a heart sensor, look for a pattern repeating 37 to 120 times a minute, the range of a sleeping heart.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 200 64" aria-hidden="true"><path d="M0 36 Q10 24 20 36 T40 32 T60 38 T80 30 T100 36 T120 30 T140 38 T160 32 T180 36 T200 34" fill="none" stroke="currentColor" stroke-width="1.6"/><g fill="#d3203b"><circle cx="30" cy="14" r="5"/><circle cx="80" cy="14" r="5"/><circle cx="130" cy="14" r="5"/><circle cx="180" cy="14" r="5"/></g></svg>
+          <h3>Match beat by beat</h3><p class="muted small">Learn the beat's shape from the clearest blips, slide it along the night, and keep matches that fit the rhythm. Each 30 seconds is marked sure or unsure.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 200 64" aria-hidden="true"><path d="M0 50h90c20 0 22-40 50-40h60" fill="none" stroke="#d3203b" stroke-width="2.2"/><path d="M0 54h120c10 0 12-30 30-30h50" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M90 4v58M120 4v58" stroke="currentColor" stroke-dasharray="3 4" opacity=".6"/></svg>
+          <h3>Time the wake up</h3><p class="muted small">At every brief wake up an expert marked, find when the heart rate starts to climb and when fast brainwaves do, using the same rule for both.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== WAKE UP TEST ===================== -->
+  <section class="band alt" id="wake">
+    <div class="wrap">
+      <div class="head">
+        <h2>Checked against known answers</h2>
+        <p class="muted">Before trusting the real results, the wake up timing had to pass a test with known answers: practice nights built with the heart moving first by a set amount. If Ghostbeat can't give that number back, nothing it says about real nights counts.</p>
+      </div>
+      <div class="split">
+        <figure>
+          <svg class="chart" id="avgChart" role="img" aria-label="Average heart rate and brain activity around a wake up" style="height:320px"></svg>
+          <div class="legend"><span style="--c:var(--red)">Heart rate, real heart sensor</span><span style="--c:#8a8f98">Heart rate found in the brainwave</span><span style="--c:var(--trace)">Brain activity</span></div>
+          <figcaption><b>Figure 5.</b> The average of <span id="nEv">26</span> wake ups in one practice night, where the heart was built to move first.</figcaption>
+        </figure>
+        <div>
+          <h3>Can it find a head start we planted?</h3>
+          <p class="muted small">Three practice nights were built with the heart leading by a known amount. Ghostbeat has to give that number back.</p>
+          <div class="bars" id="plant"></div>
+          <p class="tiny muted" style="margin-top:16px">Practice recordings, made up with a known answer. They have a stronger heart signal than most real nights, so they show the method works, not how often real recordings allow it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PRIVACY ===================== -->
+  <section class="band privacy" id="privacy">
+    <div class="wrap">
+      <h2>Your recordings <em>never leave your device.</em></h2>
+      <p class="muted lead">Body signals are personal. Ghostbeat is built so it can't send them anywhere, not just so it promises not to.</p>
+      <div class="promises">
+        <div><h3>Analysed in your browser</h3><p class="muted small">The file is opened and analysed inside this tab, then forgotten when you close it.</p></div>
+        <div><h3>Network locked</h3><p class="muted small">A strict security policy blocks the page from contacting any other server.</p></div>
+        <div><h3>No tracking</h3><p class="muted small">No accounts, no cookies, no analytics and no ads.</p></div>
+        <div><h3>Open code</h3><p class="muted small">Every line is open under Apache 2.0, so anyone can check these claims.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== OPEN SOURCE ===================== -->
+  <section class="band" id="open">
+    <div class="wrap">
+      <div class="head">
+        <h2>Free, open and <em>citable.</em></h2>
+        <p class="muted">The browser app, the Python toolkit, the tests and every result table are open source under the Apache 2.0 licence. The toolkit runs whole studies from one command and can save a copy of a recording with the heart removed.</p>
+      </div>
+      <div class="open-grid">
+        <div class="tool">
+          <p class="tiny muted">Python toolkit</p>
+<pre><code>pip install .        # inside the Ghostbeat folder
+ghostbeat analyse --data nights/ --out results/
+ghostbeat clean night.edf night_clean.edf</code></pre>
+        </div>
+        <div class="tool">
+          <p class="tiny muted">Cite it</p>
+          <p class="cite" id="citeText">Sharma, K. (2026). Ghostbeat: the heartbeat hidden in sleep EEG (version 0.5.0). Software. Results use the CAP Sleep Database (Terzano and colleagues, 2001; doi:10.13026/C2VC79) on PhysioNet.</p>
+          <div class="row"><button class="btn quiet" id="copyCite" type="button">Copy citation</button><span class="tiny muted" id="citeMsg" aria-live="polite"></span></div>
+        </div>
+      </div>
+      <p class="tiny muted" style="margin-top:18px">Pro reports for labs and help for headband makers are planned. Nothing is for sale yet.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ROADMAP ===================== -->
+  <section class="band alt" id="roadmap">
+    <div class="wrap">
+      <div class="head"><h2>Roadmap</h2><p class="muted">Where Ghostbeat is now, and where it goes next.</p></div>
+      <div class="road" id="roadList"></div>
+    </div>
+  </section>
+
+  <!-- ===================== FAQ ===================== -->
+  <section class="band faq" id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <div id="faqList"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="band tight">
+  <div class="wrap foot">
+    <div>
+      <p class="made">Made by <em>Kaustav Sharma</em></p>
+      <p class="tiny muted" style="margin:0">Biomedical engineering student, Melbourne. Not a medical device: Ghostbeat does not diagnose, treat or monitor any condition. Real results use the CAP Sleep Database on PhysioNet (Open Data Commons Attribution licence). Practice nights are made up. The wake up question builds on Sforza, Jouny and Ibanez, Clinical Neurophysiology, 2000. Code under Apache 2.0.</p>
+    </div>
+    <a class="btn" href="#top">Back to top</a>
+  </div>
+</footer>
+
+<script src="ghostbeat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

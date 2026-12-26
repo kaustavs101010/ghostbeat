@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ghostbeat"
+version = "0.5.0"
+description = "Find the heartbeat hidden in brainwave (EEG) recordings, measure heart leak, and time heart against brain at wake ups."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Kaustav Sharma" }]
+keywords = ["EEG", "ECG", "sleep", "cardiac artifact", "heart rate", "EDF", "polysomnography"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = ["numpy", "scipy", "pandas", "matplotlib", "pyedflib"]
+license = { text = "Apache-2.0" }
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+ghostbeat = "ghostbeat.cli:main"
+
+[tool.setuptools]
+packages = ["ghostbeat"]

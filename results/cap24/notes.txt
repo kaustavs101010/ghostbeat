@@ -1,0 +1,5 @@
+n12: The file breaks the EDF rules slightly (n12.edf: the file is not EDF(+) or BDF(+) compliant (Physical Minimum)); it was read with the lenient reader.
+n13: The file breaks the EDF rules slightly (n13.edf: the file is not EDF(+) or BDF(+) compliant (Number of Datarecords)); it was read with the lenient reader.
+n14: The file breaks the EDF rules slightly (n14.edf: the file is not EDF(+) or BDF(+) compliant (Number of Datarecords)); it was read with the lenient reader.
+ins1: The file breaks the EDF rules slightly (ins1.edf: the file is not EDF(+) or BDF(+) compliant (Digital Minimum)); it was read with the lenient reader.
+ins9: The file breaks the EDF rules slightly (ins9.edf: the file is not EDF(+) or BDF(+) compliant (Digital Minimum)); it was read with the lenient reader.

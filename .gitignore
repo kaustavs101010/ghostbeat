@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+data/
+*.edf
+*.part
+!web/practice-night.json
+.DS_Store

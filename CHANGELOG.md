@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.5.0 (26 Dec 2026): the finished web app
+- New landing page that says what Ghostbeat is for in the first screen, with a real sleep recording (CAP night ins3) in place of the practice night.
+- New "Watch the heart appear" demo: real brainwave snippets from CAP night n1 lined up on heartbeats, averaged live, with an ear referenced and a neighbour channel to compare.
+- New sections: who it's for, open source and citation (with a copy button). Pricing replaced by a plain note that paid features are planned.
+- Charts tidied for phones and dark mode; heart versus brain timing shown on a clear brain first or heart first scale.
+- Licence: Apache 2.0.
+
+## 0.4.0 (23 Dec 2026): tested on 25 real nights
+- Real data: 25 CAP Sleep Database nights (16 healthy, 9 insomnia), downloaded from PhysioNet's official open data mirror and checked against PhysioNet's checksums.
+- Fixed: a crash on nights whose length isn't a whole number of 30 s windows (4 of the first 10 real nights).
+- Fixed: heart (ECG) beat timing could jump between the up and down swing of each beat; one polarity is now used per night.
+- New: heart leak meter. Averages each brain channel around the real heartbeats and reports how big the heart blip is next to the brainwaves (Python and web app).
+- New: `ghostbeat clean`, which saves a copy of a recording with the heart blip removed from every brain channel.
+- New: night averaged heart versus brain timing with 95% intervals (steadier than timing each wake up alone).
+- Changed: ear or mastoid referenced channels (such as C4-A1) are tried first for the heartbeat; the brain activity channel is the one with the least heart leak.
+- Changed: a whole night is marked unsure when fewer than 2% of its 30 s windows are sure (scattered sure windows were often wrong on real nights).
+- Downloads fall back to PhysioNet's mirror and are verified by checksum.
+- Packaging (`pyproject.toml`), citation file, automatic tests on GitHub.
+
+## 0.3.0 (22 Dec 2026)
+- Confidence check per 30 s window, recording health check, heart rhythm summary, lenient EDF reader, mixed sampling rates.
+
+## 0.2.0 (22 Dec 2026)
+- Python package and web app rebuilt for safety and a professional look.
