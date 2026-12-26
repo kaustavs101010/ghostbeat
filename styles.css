@@ -322,3 +322,31 @@ code { overflow-wrap: anywhere; }
 @media (max-width: 600px) { #srcChip { display: none; } }
 @media (max-width: 600px) { .readout { position: static; padding: 10px 12px 0; } .trace-label.eeg { bottom: calc(36% + 6px); } }
 @media (max-width: 600px) { .strip { display: flex; flex-direction: column; } .readout { order: -1; } }
+
+/* ---------- What you need ---------- */
+.need { margin-top: clamp(56px, 7vw, 96px); scroll-margin-top: 76px; }
+.need-grid { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 16px; }
+.need-card { background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 6px; }
+.need-card.hi { border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 12%, transparent); }
+.need-card .who { font: 400 30px/1.1 var(--serif); margin: 4px 0 6px; }
+.need-card p { color: var(--ink-2); font-size: 15.5px; margin: 0 0 .6em; }
+.need-card .btn { margin-top: auto; align-self: flex-start; }
+.tag { display: inline-block; align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--red); }
+.src { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 12px; font-size: 15px; color: var(--ink-2); }
+.src b { color: var(--ink); font-weight: 600; }
+.need-note { margin-top: 14px; max-width: 80ch; }
+@media (max-width: 980px) { .need-grid { grid-template-columns: 1fr 1fr; } .need-card:last-child { grid-column: 1 / -1; } }
+@media (max-width: 620px) { .need-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Sample nights in the app ---------- */
+.samples { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+.sample { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 6px; padding: 22px 24px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); transition: border-color .15s, transform .15s; }
+.sample:hover { border-color: var(--ink); transform: translateY(-1px); }
+.sample:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.sample.main { border: 1.5px solid var(--red); background: color-mix(in srgb, var(--red) 5%, var(--paper)); }
+.sample.main:hover { border-color: var(--red); }
+.sample .big { font: 400 clamp(24px, 2.6vw, 32px)/1.1 var(--serif); color: var(--ink); }
+.or { text-align: center; max-width: none; margin: 18px 0 10px; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+.or::before, .or::after { content: ""; display: inline-block; width: 60px; height: 1px; background: var(--rule); vertical-align: middle; margin: 0 12px; }
+.drop .muted a { color: var(--red); }
+@media (max-width: 620px) { .samples { grid-template-columns: 1fr; } }
