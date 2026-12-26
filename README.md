@@ -40,7 +40,7 @@ The web app opens with real brainwave snippets from a sleeping person, each line
 |---|---|
 | `web/` | The browser app. Reads EDF and BDF files inside the tab; nothing is uploaded. |
 | `ghostbeat/` | The Python toolkit: the same methods, plus batch reports, cleaning and the wake up timing. |
-| `tests/`, `web/tests/` | 44 Python tests and 16 browser code tests, run on every change. |
+| `tests/`, `web/tests/` | 44 Python tests and 17 browser code tests, run on every change. |
 | `results/cap24/` | Tables and charts from the 24 real nights. |
 | `results/practice/` | Results from made up practice nights with known answers. |
 | `docs/WRITEUP.md` | Short research write up. |
