@@ -248,7 +248,7 @@ test("the clean worker returns a valid copy with the heart removed and the heart
   const buf = makeEDF([{ label: "C4-A1", fs: 256, data: eeg }, { label: "ECG", fs: 256, data: ecg }]);
   const sent = [];
   const ctx = { postMessage: (m) => sent.push(m), Float32Array, Float64Array, Uint8Array, Int16Array, DataView, ArrayBuffer, Math, Set, Array, Number, Object, String, Error };
-  ctx.self = ctx; ctx.importScripts = (f) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx);
+  ctx.self = ctx; ctx.importScripts = (f) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f.split("?")[0]), "utf8"), ctx);
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "worker.js"), "utf8"), ctx);
   ctx.onmessage({ data: { mode: "clean", buf } });

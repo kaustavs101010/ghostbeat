@@ -5,6 +5,7 @@
 - Before and after table and chart: on the built in real night, the heart leak in C4-A1 drops from 3.6 times the brainwaves to 13% (the Python toolkit gets 10% on the same file).
 - New "Print or save as PDF" button: a clean one to three page report of the results.
 - Same method as the toolkit's `ghostbeat clean`, now in the browser code too (`removeHeartbeats`, and a writer that keeps the file's own scaling and digital range).
+- Page files are now versioned, so a browser never mixes a cached old script with a new page.
 - 3 new browser tests (20 in all): byte for byte write back, blip removal on a known answer, and the clean step end to end.
 
 ## 0.5.1 (26 Dec 2026): easy to try, honest about equipment

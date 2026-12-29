@@ -349,7 +349,7 @@
 
   function run(buf, name, source, base) {
     stopWorker(); stopClean(); lastName = name; lastSource = source || null; lastBase = base || "recording";
-    try { worker = new Worker("worker.js"); } catch { return fail("This browser blocked the analysis. Try a recent version of Chrome, Safari, Edge or Firefox."); }
+    try { worker = new Worker("worker.js?v=0.6.0"); } catch { return fail("This browser blocked the analysis. Try a recent version of Chrome, Safari, Edge or Firefox."); }
     worker.onmessage = ({ data: m }) => {
       if (!m || typeof m !== "object") return;
       if (m.type === "progress") progress(m.p, `${m.stage}`);
@@ -473,7 +473,7 @@
     $("cleanOut").innerHTML = "";
     let buf;
     try { buf = await lastSource(); } catch { return cleanFailed("The file couldn't be read again. Choose it once more and try again."); }
-    try { cleaner = new Worker("worker.js"); } catch { return cleanFailed("This browser blocked the cleaning step."); }
+    try { cleaner = new Worker("worker.js?v=0.6.0"); } catch { return cleanFailed("This browser blocked the cleaning step."); }
     cleaner.onmessage = ({ data: m }) => {
       if (!m || typeof m !== "object") return;
       if (m.type === "progress") btn.textContent = `Removing the heart, ${Math.round(m.p * 100)}%`;
