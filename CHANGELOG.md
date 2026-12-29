@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0 (29 Dec 2026): Ghostbeat Together, no EEG needed
+- New page `together.html`: two people, one webcam, about four minutes. Settle, Apart (60 s), Breathe together (60 s, a 4 s in, 6 s out guide), Eye contact (2 min).
+- Pulse for each person from skin colour (POS), beat by beat heart rate with a pulse shape check; breathing from shoulder movement in a band fixed in the frame (so head movement doesn't leak in), with the face height as a back up.
+- Heart sync: best correlation of the two heart rate curves within 4 s of lag. Breathing sync: phase locking of the two breathing curves. Both are tested against 199 stand ins with the same rhythm and random timing (Fourier phase scrambled), so about 1 unrelated pair in 20 passes, as designed.
+- Who leads: named from the heart only, when the follower is at least 0.75 s behind. Breathing never names a leader (in tests it was right only about 1 time in 5).
+- Built in camera check: both breathing curves must follow the guide, or no breathing result is given.
+- Result page with heart rates, a moment by moment sync chart and breathing; a result picture to save and a CSV of the numbers. Live pulse and heart rate while you sit.
+- Validation on real heart and breathing recordings of 20 adults (CEBS database), 40 pairs of strangers and 40 linked pairs: heart false alarms 2 of 40, breathing 3 of 40; heart sync found in 29 of 40 linked pairs with the right leader every time; breathing sync found in 37 of 40.
+- 9 new browser tests, including a whole session rendered frame by frame through the camera code.
+- Main page: a Ghostbeat Together banner and menu link.
+
 ## 0.6.0 (29 Dec 2026): remove the heart, right in the browser
 - New "Save a clean copy" in the web app: after an analysis of a file with a heart channel, Ghostbeat subtracts the average heart blip at every beat from each brain channel and downloads a new EDF or BDF file. The header, the heart channel and every other channel are copied unchanged. It runs in the tab like everything else; nothing is uploaded.
 - Before and after table and chart: on the built in real night, the heart leak in C4-A1 drops from 3.6 times the brainwaves to 13% (the Python toolkit gets 10% on the same file).

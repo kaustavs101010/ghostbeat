@@ -10,3 +10,11 @@ ins3 from the CAP Sleep Database, redistributed under the Open Data
 Commons Attribution License v1.0. Source: Terzano MG et al. (2001), Sleep
 Medicine 2:537-553; Goldberger AL et al. (2000), PhysioNet, Circulation
 101(23):e215-e220.
+
+Ghostbeat Together (web/together*) was tested with, and its example result
+(web/together-example.json) is derived from, the CEBS database
+(Combined measurement of ECG, Breathing and Seismocardiograms,
+doi:10.13026/C2KW23, Garcia-Gonzalez MA, Argelagos-Palau A,
+Fernandez-Chimeno M, Ramos-Castro J), published on PhysioNet under the
+Open Data Commons Attribution License v1.0. No CEBS recordings are
+redistributed here.

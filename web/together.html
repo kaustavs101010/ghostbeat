@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Ghostbeat Together: are your hearts in sync?</title>
+<meta name="description" content="Two people, one webcam, four minutes. Ghostbeat Together finds both heartbeats in the tiny colour changes of your skin, watches you both breathe, and checks whether your hearts and breaths moved together more than chance, and who led whom. Free, open source, nothing uploaded.">
+<meta name="claude:search" content="Ghostbeat Together is a free browser tool for two people and one ordinary webcam. It reads both pulses from skin colour (remote photoplethysmography), both breaths from shoulder movement, and tests heart and breathing synchrony against chance with time shifted pairings, plus who leads whom. No watch or sensors, nothing uploaded. For learning and wellness, not medical.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Are your hearts in sync? Find out with one webcam">
+<meta property="og:description" content="Two people, one webcam, four minutes. No watch, no sensors, nothing uploaded.">
+<meta property="og:image" content="https://kaustavs101010.github.io/ghostbeat/together-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=0.7.0">
+<link rel="stylesheet" href="together.css?v=0.7.0">
+</head>
+<body class="together">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Ghostbeat home">
+      <svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1 12h7l2.5-6 3.5 12 3-14 2.5 8h9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="4" r="2.2" fill="#d3203b"/></svg>
+      ghostbeat <span class="sub">together</span>
+    </a>
+    <nav class="menu" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#try">Try it</a><a href="#example">Example</a><a href="#science">The science</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a><a href="index.html">Ghostbeat for EEG</a>
+    </nav>
+    <a class="btn primary" href="#try">Start</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="band hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">New from Ghostbeat · for two people</p>
+        <h1>Are your hearts <em>in sync?</em></h1>
+      </div>
+      <div>
+        <p class="lead">Sit side by side in front of one webcam. In about four minutes, Ghostbeat Together finds both of your heartbeats in the tiny colour changes of your skin, watches you both breathe, and tells you if your hearts and breaths moved together more than chance would give, and who led whom.</p>
+        <div class="row"><a class="btn primary" href="#try">Try it now</a><a class="btn" href="#example">See an example result</a></div>
+        <p class="for tiny muted">Needs a laptop or phone camera and good light. No watch, no sensors, no account. The video never leaves this tab. For fun, learning and wellness, not a medical test.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="how">
+    <div class="wrap">
+      <h2>Three hidden signals, <em>one camera</em></h2>
+      <div class="how">
+        <div>
+          <span class="num">1</span>
+          <h3>Your skin pulses</h3>
+          <p class="muted">With every heartbeat, a little more blood reaches your face and your skin gets a tiny bit darker, about 0.3%. You can't see it. The camera can, and Ghostbeat turns it into a pulse wave for each of you.</p>
+        </div>
+        <div>
+          <span class="num">2</span>
+          <h3>Your shoulders breathe</h3>
+          <p class="muted">Each breath lifts your shoulders by a pixel or two. Ghostbeat follows that movement to get each person's breathing, with no belt or sensor.</p>
+        </div>
+        <div>
+          <span class="num">3</span>
+          <h3>Then it checks against chance</h3>
+          <p class="muted">Two hearts can look alike by luck. So Ghostbeat makes 199 stand ins with one person's own rhythm but random timing, and only says "in sync" if your real pairing beats more than 95% of them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="try">
+    <div class="wrap">
+      <div class="head">
+        <h2>Try it together</h2>
+        <p class="muted">Four short parts, about four minutes in all. Everything runs inside this browser tab. Nothing is recorded or uploaded.</p>
+      </div>
+
+      <div class="app">
+        <ol class="steps four" id="steps" aria-label="Progress">
+          <li class="on" data-step="1"><span class="n">1</span><span>Set up</span></li>
+          <li data-step="2"><span class="n">2</span><span>Sit in place</span></li>
+          <li data-step="3"><span class="n">3</span><span>Four minutes</span></li>
+          <li data-step="4"><span class="n">4</span><span>Your result</span></li>
+        </ol>
+
+        <!-- step 1 -->
+        <div class="panel" id="pSetup">
+          <div class="setup">
+            <div>
+              <h3>Before you start</h3>
+              <ul class="checks">
+                <li><b>Light on your faces.</b> Face a window or a lamp. Avoid light from behind you.</li>
+                <li><b>Side by side.</b> Both faces and both shoulders in the picture, about an arm's length away.</li>
+                <li><b>Still and quiet.</b> Small smiles are fine; talking and big movements blur the pulse.</li>
+                <li><b>Keep this tab open</b> and in front the whole time.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Your names <span class="muted small">(optional)</span></h3>
+              <div class="names">
+                <label>Person on the left of the screen<input id="nameA" maxlength="20" autocomplete="off" placeholder="Left"></label>
+                <label>Person on the right of the screen<input id="nameB" maxlength="20" autocomplete="off" placeholder="Right"></label>
+              </div>
+              <div class="row"><button class="btn primary" id="camOn" type="button">Turn on the camera</button></div>
+              <p class="tiny muted" id="camNote">Your browser will ask to use the camera. The picture is only read inside this tab, a few numbers per frame. Names stay on this device too.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- step 2 and 3: the camera view -->
+        <div class="panel" id="pCam" hidden>
+          <div class="cam">
+            <div class="view">
+              <canvas id="view" aria-label="Camera view with two guide ovals"></canvas>
+              <div class="overlay" id="overlay" hidden>
+                <div class="part-name" id="partName">Apart</div>
+                <div class="part-tip" id="partTip">Look away from each other</div>
+                <div class="pacer" id="pacer" hidden><i></i><span id="pacerWord">In</span></div>
+              </div>
+            </div>
+            <div class="side">
+              <div class="seats">
+                <div class="seat" id="seatA"><span class="who" id="seatAName">Left</span><span class="status info" id="seatAStatus">Waiting</span><b id="seatABpm">--</b><span class="tiny muted">beats a minute, live</span></div>
+                <div class="seat" id="seatB"><span class="who" id="seatBName">Right</span><span class="status info" id="seatBStatus">Waiting</span><b id="seatBBpm">--</b><span class="tiny muted">beats a minute, live</span></div>
+              </div>
+              <canvas class="live" id="live" aria-label="Live pulse waves"></canvas>
+              <div id="placeBox">
+                <p class="small" id="placeTip">Move so that each face sits inside one oval, with your shoulders showing below.</p>
+                <div class="row"><button class="btn primary" id="ready" type="button" disabled>We're in place</button><button class="btn quiet" id="camOff" type="button">Turn off camera</button></div>
+              </div>
+              <div id="runBox" hidden>
+                <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><i id="meterFill"></i></div>
+                <div class="stage"><span id="stageText" aria-live="polite">Getting a steady pulse</span><b id="timeLeft">4:10</b></div>
+                <ol class="parts" id="partsList">
+                  <li data-part="settle">Settle <span class="tiny muted">10 s</span></li>
+                  <li data-part="apart">Apart <span class="tiny muted">60 s</span></li>
+                  <li data-part="guide">Breathe together <span class="tiny muted">60 s</span></li>
+                  <li data-part="gaze">Eye contact <span class="tiny muted">2 min</span></li>
+                </ol>
+                <div class="row"><button class="btn quiet" id="stop" type="button">Stop</button></div>
+              </div>
+            </div>
+          </div>
+          <p class="note" id="camWarn" hidden></p>
+        </div>
+
+        <!-- step 4 -->
+        <div class="panel" id="pDone" hidden>
+          <div id="result"></div>
+          <div class="actions row">
+            <button class="btn primary" id="saveCard" type="button">Save result picture</button>
+            <button class="btn" id="saveCsv" type="button">Download the numbers (CSV)</button>
+            <button class="btn quiet" id="again" type="button">Try again</button>
+          </div>
+        </div>
+
+        <div class="panel" id="pError" hidden>
+          <p class="answer" id="errTitle">The camera didn't start.</p>
+          <p class="muted" id="errText"></p>
+          <div class="row"><button class="btn primary" id="errBack" type="button">Back</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="example">
+    <div class="wrap">
+      <div class="head">
+        <h2>An example result</h2>
+        <p class="muted" id="exampleNote">What a result looks like. This one was made by the test kit from the real heart and breathing recordings of two different people, with part of one person's rhythm copied into the other, 1.5 s later, so there is a known sync and a known leader to find.</p>
+      </div>
+      <div class="app exampleBox"><div class="panel" id="exampleResult"><p class="muted">Loading the example.</p></div></div>
+    </div>
+  </section>
+
+  <section class="band" id="science">
+    <div class="wrap">
+      <h2>Why hearts sync, <em>and how we check</em></h2>
+      <div class="science">
+        <div>
+          <h3>It's a real, studied effect</h3>
+          <p class="muted">Researchers call it physiological synchrony. Heart rhythms have been seen moving together in couples, in parents and babies, in choirs singing together, and in people working as a team. Shared breathing is one big reason: breathing in speeds the heart up a little, breathing out slows it, so two people breathing together pull their hearts along.</p>
+          <h3>Who leads whom</h3>
+          <p class="muted">When one person's heart rate rises and the other's follows a second or two later, Ghostbeat names the leader. If the changes happen at the same moment, it says you moved together. It only names a leader from the heart, never from breathing.</p>
+        </div>
+        <div>
+          <h3>A built in self check</h3>
+          <p class="muted">In "Breathe together" you both follow the same on screen guide. If the camera can see your breathing, both signals must follow the guide. If they don't, Ghostbeat says so and won't give a breathing result, rather than guess.</p>
+          <h3>Tested before you use it</h3>
+          <p class="muted" id="testedText">The test kit makes camera recordings from the real heartbeats and breathing of 20 adults (the CEBS database on PhysioNet), then runs the same analysis this page runs.</p>
+          <div class="tiles" id="testedTiles">
+            <div class="tile"><span class="muted small">Strangers called "in sync"</span><b>2 of 40</b><span class="tiny muted">a false alarm rate of 5%, as designed</span></div>
+            <div class="tile"><span class="muted small">Linked pairs found</span><b>29 of 40</b><span class="tiny muted">heart sync, when half of one rhythm was copied into the other</span></div>
+            <div class="tile"><span class="muted small">Right leader named</span><b>29 of 29</b><span class="tiny muted">every time heart sync was found</span></div>
+          </div>
+          <p class="tiny muted">These are test recordings, not real webcams, so a real camera will be noisier. Breathing sync was found in 37 of 40 linked pairs, but breathing is too regular to tell who leads, so Ghostbeat never names a breathing leader.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band privacy" id="privacy">
+    <div class="wrap">
+      <h2>Your faces <em>stay here</em></h2>
+      <div class="promises">
+        <div><h3>No video is kept</h3><p class="muted">Each frame is read for a few numbers (average skin colour, where each face is, how far the shoulders moved), then thrown away.</p></div>
+        <div><h3>Nothing is sent</h3><p class="muted">There is no server behind this page. The site's security rules block it from sending anything anywhere.</p></div>
+        <div><h3>You choose what to save</h3><p class="muted">The result picture and the numbers file are made on your device and only saved if you press the buttons.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band faq" id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>Is this a medical test?</summary><p>No. Ghostbeat Together is for fun, learning and wellness. It does not diagnose, treat or monitor any condition, and the heart rates it shows are estimates from a camera. If you are worried about your heart, see a doctor.</p></details>
+      <details><summary>What if it says we're not in sync?</summary><p>That's the most common answer and it means nothing bad. Heart sync is a small effect that comes and goes, and four minutes is short. Try it again after laughing together, after a walk side by side, or while humming the same note.</p></details>
+      <details><summary>Does it work for every skin tone?</summary><p>It works for all skin tones, but darker skin absorbs more light, so the pulse in the camera is weaker and needs more light on the face. Our test kit includes light, medium and dark skin and found the pulse for all three, but real cameras lose more signal on darker skin than our tests can show. If a pulse reading says "not clear", add light in front of you.</p></details>
+      <details><summary>Can we use a phone?</summary><p>Yes. Use the front camera, hold the phone sideways on a stand or a pile of books so both faces and shoulders fit, and keep it still. Keep the screen on and this page open.</p></details>
+      <details><summary>Why does part one ask us to look away?</summary><p>It gives a "before" to compare with. If your sync is higher during eye contact than while apart, that's the interesting part.</p></details>
+      <details><summary>Can three people take part?</summary><p>Not yet. One webcam reads two people today. Groups are on the list.</p></details>
+      <details><summary>Who made this?</summary><p>Kaustav Sharma, a biomedical engineering student in Melbourne, as part of Ghostbeat. The code is open source under the Apache 2.0 licence.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="band tight">
+  <div class="wrap foot">
+    <div>
+      <p class="made">Made by <em>Kaustav Sharma</em></p>
+      <p class="tiny muted" style="margin:0">Not a medical device: Ghostbeat Together does not diagnose, treat or monitor any condition. Pulse from skin colour uses the POS method (Wang, den Brinker, Stuijk and de Haan, IEEE Transactions on Biomedical Engineering, 2017). Tests use the CEBS database on PhysioNet (Garcia-Gonzalez and colleagues, Open Data Commons Attribution licence). Code under Apache 2.0.</p>
+    </div>
+    <div class="row"><a class="btn quiet" href="https://github.com/kaustavs101010/ghostbeat" rel="noopener">GitHub</a><a class="btn" href="index.html">Ghostbeat for EEG</a></div>
+  </div>
+</footer>
+
+<script src="together-core.js?v=0.7.0"></script>
+<script src="together.js?v=0.7.0"></script>
+</body>
+</html>

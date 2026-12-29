@@ -6,7 +6,7 @@ authors:
   - family-names: Sharma
     given-names: Kaustav
     affiliation: "Monash University (student project)"
-version: 0.6.0
+version: 0.7.0
 license: Apache-2.0
 date-released: 2026-12-29
 keywords:
@@ -16,6 +16,8 @@ keywords:
   - cardiac artifact
   - heart rate
   - CAP Sleep Database
+  - remote photoplethysmography
+  - physiological synchrony
 references:
   - type: data
     title: "CAP Sleep Database"
@@ -33,3 +35,19 @@ references:
     journal: Circulation
     year: 2000
     doi: 10.1161/01.CIR.101.23.e215
+  - type: data
+    title: "Combined measurement of ECG, Breathing and Seismocardiograms (CEBS database)"
+    authors:
+      - family-names: Garcia-Gonzalez
+        given-names: Miguel Angel
+    publisher:
+      name: PhysioNet
+    doi: 10.13026/C2KW23
+  - type: article
+    title: "Algorithmic principles of remote PPG"
+    authors:
+      - family-names: Wang
+        given-names: Wenjin
+    journal: IEEE Transactions on Biomedical Engineering
+    year: 2017
+    doi: 10.1109/TBME.2016.2609282

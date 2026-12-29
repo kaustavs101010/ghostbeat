@@ -5,5 +5,5 @@
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), bluetooth=(), payment=()
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), usb=(), bluetooth=(), payment=()
   Cross-Origin-Opener-Policy: same-origin
