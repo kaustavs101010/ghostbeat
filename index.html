@@ -17,39 +17,48 @@
 <meta property="og:image" content="https://kaustavs101010.github.io/ghostbeat/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=0.7.0">
+<meta name="theme-color" content="#08090c">
+<meta name="color-scheme" content="dark">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=0.8.0">
+<link rel="stylesheet" href="theme.css?v=0.8.0">
 </head>
 <body>
-
-<header class="top">
+<a class="skip-x" href="#main">Skip to content</a>
+<header class="top-x" id="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Ghostbeat home">
-      <svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1 12h7l2.5-6 3.5 12 3-14 2.5 8h9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="4" r="2.2" fill="#d3203b"/></svg>
-      ghostbeat
+    <a class="brand-x" href="#overview" aria-label="Ghostbeat home">
+      <svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1 12h7l2.5-6 3.5 12 3-14 2.5 8h9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="4" r="2.2" fill="#ff4258"/></svg>
+      Ghostbeat
     </a>
-    <nav class="menu" aria-label="Sections">
-      <a href="#idea">The idea</a><a href="#need">What you need</a><a href="#app">Try it</a><a href="#real">Real results</a><a href="#method">Method</a><a href="#privacy">Privacy</a><a href="#open">Open source</a><a href="#faq">FAQ</a><a href="together.html" class="new">Together <span class="tag">New</span></a>
+    <nav class="tabs-x" id="tabs" aria-label="Main">
+      <a href="#overview" data-tab="overview">Overview</a>
+      <a href="#try" data-tab="try">Try it</a>
+      <a href="#research" data-tab="research">Research</a>
+      <a href="together.html" data-tab="together">Together</a>
+      <a href="#open-source" data-tab="open-source">Open source</a>
+      <a href="#questions" data-tab="questions">FAQ</a>
     </nav>
-    <a class="btn primary" href="#app" data-sample="real">Try a real night</a>
+    <a class="btn primary small head-cta-x" href="#app" data-sample="real">Try a real night</a>
+    <button class="menu-x" type="button" aria-controls="tabs" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
   </div>
 </header>
 
-<main id="top">
-  <section class="band hero">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="kicker">A free tool for EEG and sleep recordings</p>
-        <h1>Your brainwaves <em>have a pulse.</em></h1>
-      </div>
-      <div>
-        <p class="lead">Every heartbeat sends a faint electric echo up to the scalp, so every brain recording carries a hidden copy of the heart. Ghostbeat measures how much of it leaks into each channel, removes it, and follows the heartbeat from brainwaves alone when the signal is strong enough. Your file never leaves your browser.</p>
-        <div class="row"><a class="btn primary" href="#app" data-sample="real">Try it on a real night</a><a class="btn" href="#idea">See how it works</a></div>
-        <p class="for tiny muted">Trying it needs nothing: a real sleep lab night is built in. Your own night needs a brainwave (EEG) recording. <a href="#need">What that means</a>.</p>
-      </div>
+<main id="main">
+<div class="tabview" id="overview" data-view="overview">
+  <section class="hero-x">
+    <div class="wrap">
+      <p class="eyebrow-x reveal">Free, open source EEG tool</p>
+      <h1 class="reveal">Your brainwaves <em>have a pulse.</em></h1>
+      <p class="lead reveal">Every heartbeat sends a faint electric echo up to the scalp, so every brain recording carries a hidden copy of the heart. Ghostbeat measures how much leaks into each channel, removes it, and follows the heartbeat from brainwaves alone when the signal is strong enough.</p>
+      <div class="row hero-cta reveal"><a class="btn primary" href="#app" data-sample="real">Try it on a real night</a><a class="btn" href="#idea">See how it works</a></div>
+      <p class="tiny muted reveal">Runs in your browser. Your file never leaves this tab.</p>
     </div>
   </section>
 
-  <section aria-label="A real brainwave recording with the hidden heartbeat marked">
+  <section class="screen-x reveal" aria-label="A real brainwave recording with the hidden heartbeat marked">
+    <div class="screen-frame">
     <div class="strip">
       <canvas id="scope" aria-hidden="true"></canvas>
       <span class="trace-label eeg">Brainwave, electrode <b id="chLabel">C4-A1</b></span>
@@ -63,25 +72,13 @@
       <span id="stripCaption"><b>Figure 1.</b> A real night from the CAP Sleep Database. Each red mark is a heartbeat Ghostbeat found in the brainwave alone, and each one lines up with a beat on the heart sensor below. This is one of the clearest stretches, from one of the 5 nights in 24 where the heart was strong enough to follow.</span>
       <button id="toggleMarks" type="button" aria-pressed="true">Hide the heartbeat</button>
     </div>
+    </div>
   </section>
 
   <section class="figures wrap" aria-label="Key results so far" id="figures">
     <div><b class="red" data-r="fig1">24</b><span class="muted small" data-r="fig1Text">real sleep lab nights tested, each checked against a real heart sensor</span></div>
     <div><b data-r="fig2">5 of 24</b><span class="muted small" data-r="fig2Text">nights had a heart signal strong enough to follow beat by beat. On the rest Ghostbeat says it isn't sure instead of guessing</span></div>
     <div><b class="red" data-r="fig3">93%</b><span class="muted small" data-r="fig3Text">of heartbeats right (median) in the stretches Ghostbeat marked sure</span></div>
-  </section>
-
-  <section class="band tight together-band" aria-label="New: Ghostbeat Together">
-    <div class="wrap together-grid">
-      <div>
-        <p class="kicker">New · no EEG needed</p>
-        <h2>Are your hearts <em>in sync?</em></h2>
-      </div>
-      <div>
-        <p class="muted">Ghostbeat Together finds two people's heartbeats in the tiny colour changes of their skin, with one ordinary webcam, and checks whether their hearts and breathing move together more than chance, and who leads whom. Four minutes, nothing uploaded.</p>
-        <div class="row"><a class="btn primary" href="together.html">Try Ghostbeat Together</a><a class="btn" href="together.html#example">See an example</a></div>
-      </div>
-    </div>
   </section>
 
   <!-- ===================== THE IDEA ===================== -->
@@ -119,6 +116,19 @@
     </div>
   </section>
 
+  <section class="band tight together-band" aria-label="New: Ghostbeat Together">
+    <div class="wrap together-grid">
+      <div>
+        <p class="kicker">New · no EEG needed</p>
+        <h2>Are your hearts <em>in sync?</em></h2>
+      </div>
+      <div>
+        <p class="muted">Ghostbeat Together finds two people's heartbeats in the tiny colour changes of their skin, with one ordinary webcam, and checks whether their hearts and breathing move together more than chance, and who leads whom. Four minutes, nothing uploaded.</p>
+        <div class="row"><a class="btn primary" href="together.html">Try Ghostbeat Together</a><a class="btn" href="together.html#example">See an example</a></div>
+      </div>
+    </div>
+  </section>
+
   <!-- ===================== USES ===================== -->
   <section class="band alt" id="uses">
     <div class="wrap">
@@ -127,35 +137,24 @@
         <p class="muted">Ghostbeat started as one question about the heart. It became a practical check for anyone who records brainwaves. Each use is marked with where it stands today.</p>
       </div>
       <div class="uses" id="useList"></div>
+    </div>
+  </section>
 
-      <div class="need" id="need">
-        <div class="head">
-          <h2>What you need</h2>
-          <p class="muted">The honest answer to the first question everyone asks: how would I record this?</p>
-        </div>
-        <div class="need-grid">
-          <div class="need-card hi">
-            <span class="tag">To try it</span>
-            <p class="who">Nothing.</p>
-            <p>Two nights are built in: a real 30 minute stretch from a sleep lab, with its heart sensor to check against, and a made up practice night. One press, a few seconds.</p>
-            <a class="btn primary" href="#app" data-sample="real">Try the real night</a>
-          </div>
-          <div class="need-card">
-            <span class="tag">For your own night</span>
-            <p class="who">A brainwave recording.</p>
-            <p>That means EEG: small electrodes on the scalp that record the brain's electrical activity. No stethoscope is involved. A smartwatch, ring or phone can't do it either, because they measure pulse and movement, not brainwaves. Most people don't own EEG gear, and that's fine.</p>
-          </div>
-          <div class="need-card">
-            <span class="tag">Where recordings come from</span>
-            <ul class="src">
-              <li><b>A sleep clinic study.</b> An overnight sleep study records brainwaves and heart together, usually saved as EDF. You can usually ask the clinic for a copy of your own recording.</li>
-              <li><b>An EEG headset.</b> Emotiv's EmotivPRO software exports EDF. OpenBCI's software saves BDF, which Ghostbeat reads too. Muse headbands record raw EEG through third party apps such as Mind Monitor, which save spreadsheets (CSV) that need converting to EDF first.</li>
-              <li><b>Free public nights.</b> PhysioNet shares thousands of real sleep recordings, such as the <a href="https://physionet.org/content/capslpdb/1.0.0/" rel="noopener">CAP Sleep Database</a> used here and <a href="https://physionet.org/content/sleep-edfx/1.0.0/" rel="noopener">Sleep-EDF</a>.</li>
-            </ul>
-          </div>
-        </div>
-        <p class="tiny muted need-note">Headsets with few electrodes often carry less heart signal than a sleep lab cap. Ghostbeat's heart leak meter shows how much each channel has, so you'll know what your device can do.</p>
-      </div>
+  <section class="band cta-x">
+    <div class="wrap">
+      <h2>See the heartbeat <em>appear.</em></h2>
+      <p class="lead">A real sleep lab night is built in. One press, a few seconds, nothing to install.</p>
+      <div class="row"><a class="btn primary" href="#app" data-sample="real">Try a real night</a><a class="btn" href="together.html">Try Ghostbeat Together</a></div>
+    </div>
+  </section>
+</div>
+
+<div class="tabview" id="try" data-view="try" hidden>
+  <section class="page-x">
+    <div class="wrap">
+      <p class="eyebrow-x">Try it</p>
+      <h1>Analyse a night <em>in seconds.</em></h1>
+      <p class="lead">Start with a real sleep lab night, or choose your own EEG recording. Everything runs inside this browser tab, and nothing is uploaded.</p>
     </div>
   </section>
 
@@ -259,6 +258,49 @@
     </div>
   </section>
 
+  <section class="band need-band">
+    <div class="wrap">
+      <div class="need" id="need">
+        <div class="head">
+          <h2>What you need</h2>
+          <p class="muted">The honest answer to the first question everyone asks: how would I record this?</p>
+        </div>
+        <div class="need-grid">
+          <div class="need-card hi">
+            <span class="tag">To try it</span>
+            <p class="who">Nothing.</p>
+            <p>Two nights are built in: a real 30 minute stretch from a sleep lab, with its heart sensor to check against, and a made up practice night. One press, a few seconds.</p>
+            <a class="btn primary" href="#app" data-sample="real">Try the real night</a>
+          </div>
+          <div class="need-card">
+            <span class="tag">For your own night</span>
+            <p class="who">A brainwave recording.</p>
+            <p>That means EEG: small electrodes on the scalp that record the brain's electrical activity. No stethoscope is involved. A smartwatch, ring or phone can't do it either, because they measure pulse and movement, not brainwaves. Most people don't own EEG gear, and that's fine.</p>
+          </div>
+          <div class="need-card">
+            <span class="tag">Where recordings come from</span>
+            <ul class="src">
+              <li><b>A sleep clinic study.</b> An overnight sleep study records brainwaves and heart together, usually saved as EDF. You can usually ask the clinic for a copy of your own recording.</li>
+              <li><b>An EEG headset.</b> Emotiv's EmotivPRO software exports EDF. OpenBCI's software saves BDF, which Ghostbeat reads too. Muse headbands record raw EEG through third party apps such as Mind Monitor, which save spreadsheets (CSV) that need converting to EDF first.</li>
+              <li><b>Free public nights.</b> PhysioNet shares thousands of real sleep recordings, such as the <a href="https://physionet.org/content/capslpdb/1.0.0/" rel="noopener">CAP Sleep Database</a> used here and <a href="https://physionet.org/content/sleep-edfx/1.0.0/" rel="noopener">Sleep-EDF</a>.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="tiny muted need-note">Headsets with few electrodes often carry less heart signal than a sleep lab cap. Ghostbeat's heart leak meter shows how much each channel has, so you'll know what your device can do.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="tabview" id="research" data-view="research" hidden>
+  <section class="page-x">
+    <div class="wrap">
+      <p class="eyebrow-x">Research</p>
+      <h1>The evidence, <em>in the open.</em></h1>
+      <p class="lead">Every claim on this site was tested against a real heart sensor on public sleep lab recordings. The good results and the disappointing ones are shown the same way.</p>
+    </div>
+  </section>
+
   <!-- ===================== REAL DATA ===================== -->
   <section class="band alt" id="real">
     <div class="wrap">
@@ -342,6 +384,16 @@
       </div>
     </div>
   </section>
+</div>
+
+<div class="tabview" id="open-source" data-view="open-source" hidden>
+  <section class="page-x">
+    <div class="wrap">
+      <p class="eyebrow-x">Open source</p>
+      <h1>Private by design. <em>Open by default.</em></h1>
+      <p class="lead">Your recordings stay on your device. The code is public, and every result on this site can be rebuilt from public data.</p>
+    </div>
+  </section>
 
   <!-- ===================== PRIVACY ===================== -->
   <section class="band privacy" id="privacy">
@@ -373,7 +425,7 @@ ghostbeat clean night.edf night_clean.edf</code></pre>
         </div>
         <div class="tool">
           <p class="tiny muted">Cite it</p>
-          <p class="cite" id="citeText">Sharma, K. (2026). Ghostbeat: the heartbeat hidden in sleep EEG (version 0.6.0). Software. Results use the CAP Sleep Database (Terzano and colleagues, 2001; doi:10.13026/C2VC79) on PhysioNet.</p>
+          <p class="cite" id="citeText">Sharma, K. (2026). Ghostbeat: the heartbeat hidden in sleep EEG (version 0.8.0). Software. Results use the CAP Sleep Database (Terzano and colleagues, 2001; doi:10.13026/C2VC79) on PhysioNet.</p>
           <div class="row"><button class="btn quiet" id="copyCite" type="button">Copy citation</button><a class="btn quiet" href="https://github.com/kaustavs101010/ghostbeat" rel="noopener">Code on GitHub</a><span class="tiny muted" id="citeMsg" aria-live="polite"></span></div>
         </div>
       </div>
@@ -388,6 +440,16 @@ ghostbeat clean night.edf night_clean.edf</code></pre>
       <div class="road" id="roadList"></div>
     </div>
   </section>
+</div>
+
+<div class="tabview" id="questions" data-view="questions" hidden>
+  <section class="page-x">
+    <div class="wrap">
+      <p class="eyebrow-x">Questions</p>
+      <h1>Answers, <em>plainly.</em></h1>
+      <p class="lead">What Ghostbeat needs, what it can and can’t do, and where your data goes.</p>
+    </div>
+  </section>
 
   <!-- ===================== FAQ ===================== -->
   <section class="band faq" id="faq">
@@ -396,19 +458,25 @@ ghostbeat clean night.edf night_clean.edf</code></pre>
       <div id="faqList"></div>
     </div>
   </section>
+</div>
 </main>
-
-<footer class="band tight">
-  <div class="wrap foot">
-    <div>
-      <p class="made">Made by <em>Kaustav Sharma</em></p>
-      <p class="tiny muted" style="margin:0">Biomedical engineering student, Melbourne. Not a medical device: Ghostbeat does not diagnose, treat or monitor any condition. Real results use the CAP Sleep Database on PhysioNet (Open Data Commons Attribution licence). Practice nights are made up. The wake up question builds on Sforza, Jouny and Ibanez, Clinical Neurophysiology, 2000. Code under Apache 2.0.</p>
+<footer class="foot-x">
+  <div class="wrap">
+    <div class="foot-grid-x">
+      <div>
+        <p class="made">Made by <em>Kaustav Sharma</em></p>
+        <p class="tiny muted">Biomedical engineering student, Melbourne. Not a medical device: Ghostbeat does not diagnose, treat or monitor any condition.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="#overview">Overview</a></li><li><a href="#try">Try it</a></li><li><a href="together.html">Together</a></li></ul></div>
+      <div><h4>Science</h4><ul><li><a href="#real">Real results</a></li><li><a href="#method">Method</a></li><li><a href="#roadmap">Roadmap</a></li></ul></div>
+      <div><h4>Open</h4><ul><li><a href="https://github.com/kaustavs101010/ghostbeat" rel="noopener">GitHub</a></li><li><a href="#open">Cite it</a></li><li><a href="#privacy">Privacy</a></li></ul></div>
     </div>
-    <div class="row"><a class="btn quiet" href="https://github.com/kaustavs101010/ghostbeat" rel="noopener">GitHub</a><a class="btn" href="#top">Back to top</a></div>
+    <p class="tiny muted foot-base-x">Real results use the CAP Sleep Database on PhysioNet (Open Data Commons Attribution licence). Practice nights are made up. The wake up question builds on Sforza, Jouny and Ibanez, Clinical Neurophysiology, 2000. Code under Apache 2.0.</p>
   </div>
 </footer>
 
-<script src="ghostbeat.js?v=0.7.0"></script>
-<script src="app.js?v=0.7.0"></script>
+<script src="ghostbeat.js?v=0.8.0"></script>
+<script src="app.js?v=0.8.0"></script>
+<script src="site.js?v=0.8.0"></script>
 </body>
 </html>
