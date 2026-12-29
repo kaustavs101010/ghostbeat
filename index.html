@@ -183,7 +183,7 @@
           </label>
           <div class="facts">
             <div><b>Private</b>Read in this tab only. Close it and it's gone.</div>
-            <div><b>Four reports</b>Channel health, heart leak, the hidden heartbeat, and the heart through the night.</div>
+            <div><b>Four reports and a fix</b>Channel health, heart leak, the hidden heartbeat and the heart through the night, plus a copy of the file with the heart removed.</div>
             <div><b>Honest by design</b>Heartbeats are only shown where Ghostbeat is sure of them.</div>
           </div>
         </div>
@@ -214,6 +214,14 @@
             <p class="muted small" id="rLeakNote">How much of the heart shows up in each brain channel, measured by averaging every channel around the real heartbeats.</p>
             <svg class="chart" id="rLeakChart" role="img" aria-label="The average heart blip in the most affected brain channel" style="height:200px"></svg>
             <div class="scroll"><table class="stack" id="rLeak"></table></div>
+            <div class="cleanbox" id="rClean" hidden>
+              <div>
+                <p class="who">Remove the heart from this recording</p>
+                <p class="muted small">Ghostbeat subtracts the average heart blip at every beat from each brain channel and saves a copy as a standard file that any EEG software opens. Your original file is not changed, and the copy is made inside this tab.</p>
+              </div>
+              <button class="btn primary" id="cleanBtn" type="button">Save a clean copy</button>
+              <div class="clean-out" id="cleanOut" aria-live="polite"></div>
+            </div>
           </div>
           <div class="report" id="rRhythmWrap" hidden>
             <h3>Heart through the night</h3>
@@ -222,6 +230,7 @@
           </div>
           <div class="row actions">
             <button class="btn primary" id="copy" type="button">Copy results</button>
+            <button class="btn" id="printBtn" type="button">Print or save as PDF</button>
             <button class="btn" id="again" type="button">Analyse another</button>
             <span class="tiny muted" id="copyMsg" aria-live="polite"></span>
           </div>
@@ -248,7 +257,7 @@
         <div><span class="kicker">Clear</span><h3>The heart is in the brainwaves</h3><p class="muted small" data-r="leakText">Averaged over a night, ear referenced channels such as C4-A1 carried a clear heart blip on most nights. Neighbour to neighbour channels carried much less.</p></div>
         <div><span class="kicker">Hard</span><h3>Too faint to catch beat by beat</h3><p class="muted small" data-r="beatsText">On most nights single heartbeats were buried in the brainwaves, even for the best method tried. So Ghostbeat says unsure instead of guessing.</p></div>
         <div><span class="kicker">Honest</span><h3>Sure means sure</h3><p class="muted small" data-r="sureText">Where the heart signal was strong, Ghostbeat was sure for most of the night and almost always right.</p></div>
-        <div><span class="kicker">Open</span><h3>Check it yourself</h3><p class="muted small">The nights are public, and every table and chart here can be rebuilt from them with the open toolkit. The code has 44 Python and 17 browser tests.</p></div>
+        <div><span class="kicker">Open</span><h3>Check it yourself</h3><p class="muted small">The nights are public, and every table and chart here can be rebuilt from them with the open toolkit. The code has 44 Python and 20 browser tests.</p></div>
       </div>
       <figure style="margin:clamp(28px,4vw,48px) 0 0">
         <svg class="chart" id="leakChart" role="img" aria-label="For each real night, heart leak against how much of the night had a sure heartbeat" style="height:300px"></svg>
@@ -351,7 +360,7 @@ ghostbeat clean night.edf night_clean.edf</code></pre>
         </div>
         <div class="tool">
           <p class="tiny muted">Cite it</p>
-          <p class="cite" id="citeText">Sharma, K. (2026). Ghostbeat: the heartbeat hidden in sleep EEG (version 0.5.1). Software. Results use the CAP Sleep Database (Terzano and colleagues, 2001; doi:10.13026/C2VC79) on PhysioNet.</p>
+          <p class="cite" id="citeText">Sharma, K. (2026). Ghostbeat: the heartbeat hidden in sleep EEG (version 0.6.0). Software. Results use the CAP Sleep Database (Terzano and colleagues, 2001; doi:10.13026/C2VC79) on PhysioNet.</p>
           <div class="row"><button class="btn quiet" id="copyCite" type="button">Copy citation</button><a class="btn quiet" href="https://github.com/kaustavs101010/ghostbeat" rel="noopener">Code on GitHub</a><span class="tiny muted" id="citeMsg" aria-live="polite"></span></div>
         </div>
       </div>

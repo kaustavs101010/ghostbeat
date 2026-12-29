@@ -1,7 +1,8 @@
 /*
  * Ghostbeat analysis worker. Runs off the main thread so the page stays
  * responsive; the page can stop it at any moment with worker.terminate().
- * Receives: { buf: ArrayBuffer }   Sends: progress, done or error messages.
+ * Receives: { buf: ArrayBuffer } to analyse, or { mode: "clean", buf } to
+ * remove the heart blip. Sends: progress, done, cleaned or error messages.
  * No network access is used or needed here.
  */
 importScripts("ghostbeat.js");
@@ -32,7 +33,52 @@ function binCurve(curve, bin) {
   return out;
 }
 
+/**
+ * Clean mode: return a copy of the file with the heart blip subtracted from
+ * every brain channel, using the file's own heart channel for beat times.
+ * Other channels and the header are copied unchanged.
+ */
+function cleanFile(buf) {
+  say("Checking the file", 0.02);
+  const edf = G.readEDF(buf);
+  const usable = edf.signals.filter(s => s.fs >= 100 && s.n >= G.LIMITS.minSeconds * s.fs);
+  const ecgSig = usable.find(s => G.isECG(s.label));
+  if (!ecgSig) throw new G.GhostbeatError("This file has no heart (ECG) channel, so the heart blip can't be located.");
+  let eeg = usable.filter(s => G.isEEGlike(s.label));
+  if (!eeg.length) eeg = usable.filter(s => G.isEEGloose(s.label));
+  if (!eeg.length) throw new G.GhostbeatError("No brain (EEG) channels at 100 Hz or more were found to clean.");
+  say("Finding every heartbeat", 0.08);
+  const [ex, efs] = decimate(edf.read(ecgSig.idx), ecgSig.fs);
+  const ref = G.detectECG(ex, efs);
+  if (ref.length < 30) throw new G.GhostbeatError("Too few heartbeats were found in the heart channel to clean anything.");
+  const out = buf.slice(0), report = [];
+  eeg.forEach((s, i) => {
+    say(`Removing the heart from ${s.label}`, 0.15 + 0.8 * i / eeg.length);
+    const x = edf.read(s.idx);
+    const beats = Array.from(new Set(ref.map(b => Math.round(b * s.fs / efs)))).sort((a, b) => a - b);
+    const hour = Math.min(x.length, Math.round(3600 * s.fs)), inHour = beats.filter(b => b < hour);
+    const before = G.heartLeak(x.subarray(0, hour), s.fs, inHour);
+    const y = G.removeHeartbeats(x, beats, s.fs);
+    edf.write(out, s.idx, y);
+    const after = G.heartLeak(y.subarray(0, hour), s.fs, inHour);
+    report.push({ label: s.label, before: before.leakRatio, after: after.leakRatio, levelBefore: before.level, levelAfter: after.level,
+      shapeBefore: before.shape, shapeAfter: after.shape });
+  });
+  say("Saving the clean copy", 0.98);
+  return { out, report, beats: ref.length, bdf: edf.isBDF };
+}
+
 self.onmessage = (ev) => {
+  if (ev.data && ev.data.mode === "clean") {
+    try {
+      const r = cleanFile(ev.data.buf);
+      postMessage({ type: "cleaned", buf: r.out, report: r.report, beats: r.beats, bdf: r.bdf }, [r.out]);
+    } catch (e) {
+      const friendly = e && e.name === "GhostbeatError";
+      postMessage({ type: "error", message: friendly ? e.message : "Something unexpected went wrong while cleaning this file." });
+    }
+    return;
+  }
   try {
     say("Checking the file", 0.02);
     const edf = G.readEDF(ev.data && ev.data.buf);

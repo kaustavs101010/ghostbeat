@@ -123,8 +123,29 @@
       }
       return out;
     }
+    /**
+     * Write physical values x back into channel i of out (a copy of the
+     * original file, same layout). Values are turned back into the file's own
+     * digital units and held inside its digital range, so the copy stays a
+     * valid EDF or BDF that any reader opens.
+     */
+    function write(out, i, x) {
+      const s = signals[i];
+      if (!s) throw new GhostbeatError("Unknown channel.");
+      if (!(out instanceof ArrayBuffer) || out.byteLength !== buf.byteLength) throw new GhostbeatError("The copy must be the same size as the original.");
+      const w = new DataView(out, headerBytes), lo = Math.min(dmin[i], dmax[i]), hi = Math.max(dmin[i], dmax[i]);
+      const n = Math.min(x.length, spr[i] * nrec);
+      for (let k = 0; k < n; k++) {
+        const r = Math.floor(k / spr[i]), j = k - r * spr[i], at = (r * recSamples + before[i] + j) * bps;
+        let d = Math.round((x[k] - s.offset) / s.gain);
+        if (!Number.isFinite(d)) continue;
+        d = d < lo ? lo : d > hi ? hi : d;
+        if (bps === 2) w.setInt16(at, d, true);
+        else { w.setUint8(at, d & 0xff); w.setUint8(at + 1, (d >> 8) & 0xff); w.setUint8(at + 2, (d >> 16) & 0xff); }
+      }
+    }
     const start = { date: text(168, 8), time: text(176, 8) };
-    return { start, signals, read, durationS: nrec * recDur, warnings };
+    return { start, signals, read, write, isBDF, durationS: nrec * recDur, warnings };
   }
 
   // -------------------------------------------------------------- filters
@@ -467,6 +488,27 @@
     return { blipP2p: p2p, background, leakRatio: ratio, level, beatsUsed: b.length, shape };
   }
 
+  /**
+   * Remove the heart blip from one EEG channel. Every 5 minutes the median
+   * blip around the real heartbeats is learned and subtracted at each beat
+   * (same method as the Python toolkit's remove_heartbeats). The template is
+   * tilted so it starts and ends at zero, which leaves no steps behind.
+   */
+  function removeHeartbeats(x, beats, fs, blockS = 300, halfS = 0.3) {
+    const y = Float32Array.from(x), h = Math.round(halfS * fs), blk = Math.round(blockS * fs), L = 2 * h;
+    const tmpl = new Float32Array(L);
+    for (let a = 0; a < y.length; a += blk) {
+      const bb = beats.filter(b => b >= Math.max(a, h) && b < Math.min(a + blk, y.length - h));
+      if (bb.length < 10) continue;
+      const col = new Float32Array(bb.length);
+      for (let j = 0; j < L; j++) { for (let k = 0; k < bb.length; k++) col[k] = x[bb[k] - h + j]; tmpl[j] = median(col); }
+      const t0 = tmpl[0], t1 = tmpl[L - 1];
+      for (let j = 0; j < L; j++) tmpl[j] -= t0 + (t1 - t0) * j / (L - 1);
+      for (const b of bb) for (let j = 0; j < L; j++) y[b - h + j] -= tmpl[j];
+    }
+    return y;
+  }
+
   /** Channels measured against an ear or mastoid (C4-A1) carry far more heart. */
   function isReferenced(label) {
     return /^(EEG)?[A-Z]{1,2}\d*Z?[-:]?(A1|A2|M1|M2)$/.test(String(label).replace(/\s+/g, "").toUpperCase());
@@ -537,7 +579,7 @@
   const isEEGloose = l => !NOT_BRAIN.test(l);
 
   const api = { GhostbeatError, LIMITS, CONFIDENT, MIN_SURE_SHARE, readEDF, bandpass, findHeartbeats, detectECG, score,
-                heartRateCurve, periodicity, confidence, nightGate, confidentBeats, heartLeak, isReferenced, health,
+                heartRateCurve, periodicity, confidence, nightGate, confidentBeats, heartLeak, removeHeartbeats, isReferenced, health,
                 heartRhythm, isECG, isEEGlike, isEEGloose, median };
   root.Ghostbeat = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
