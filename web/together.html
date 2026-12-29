@@ -14,36 +14,43 @@
 <meta property="og:image" content="https://kaustavs101010.github.io/ghostbeat/together-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=0.7.0">
-<link rel="stylesheet" href="together.css?v=0.7.0">
+<meta name="theme-color" content="#08090c">
+<meta name="color-scheme" content="dark">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=0.8.0">
+<link rel="stylesheet" href="together.css?v=0.8.0">
+<link rel="stylesheet" href="theme.css?v=0.8.0">
 </head>
 <body class="together">
+<a class="skip-x" href="#main">Skip to content</a>
 
-<header class="top">
+<header class="top-x" id="top">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Ghostbeat home">
-      <svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1 12h7l2.5-6 3.5 12 3-14 2.5 8h9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="4" r="2.2" fill="#d3203b"/></svg>
-      ghostbeat <span class="sub">together</span>
+    <a class="brand-x" href="index.html#overview" aria-label="Ghostbeat home">
+      <svg viewBox="0 0 30 20" aria-hidden="true"><path d="M1 12h7l2.5-6 3.5 12 3-14 2.5 8h9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="4" r="2.2" fill="#ff4258"/></svg>
+      Ghostbeat
     </a>
-    <nav class="menu" aria-label="Sections">
-      <a href="#how">How it works</a><a href="#try">Try it</a><a href="#example">Example</a><a href="#science">The science</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a><a href="index.html">Ghostbeat for EEG</a>
+    <nav class="tabs-x" id="tabs" aria-label="Main">
+      <a href="index.html#overview" data-tab="overview">Overview</a>
+      <a href="index.html#try" data-tab="try">Try it</a>
+      <a href="index.html#research" data-tab="research">Research</a>
+      <a href="together.html" data-tab="together" aria-current="page">Together</a>
+      <a href="index.html#open-source" data-tab="open-source">Open source</a>
+      <a href="index.html#questions" data-tab="questions">FAQ</a>
     </nav>
-    <a class="btn primary" href="#try">Start</a>
+    <a class="btn primary small head-cta-x" href="index.html#app" data-sample="real">Try a real night</a>
+    <button class="menu-x" type="button" aria-controls="tabs" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
   </div>
 </header>
 
-<main id="top">
-  <section class="band hero">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="kicker">New from Ghostbeat · for two people</p>
-        <h1>Are your hearts <em>in sync?</em></h1>
-      </div>
-      <div>
-        <p class="lead">Sit side by side in front of one webcam. In about four minutes, Ghostbeat Together finds both of your heartbeats in the tiny colour changes of your skin, watches you both breathe, and tells you if your hearts and breaths moved together more than chance would give, and who led whom.</p>
-        <div class="row"><a class="btn primary" href="#try">Try it now</a><a class="btn" href="#example">See an example result</a></div>
-        <p class="for tiny muted">Needs a laptop or phone camera and good light. No watch, no sensors, no account. The video never leaves this tab. For fun, learning and wellness, not a medical test.</p>
-      </div>
+<main id="main">
+  <section class="hero-x">
+    <div class="wrap">
+      <p class="eyebrow-x reveal">Ghostbeat Together · for two people</p>
+      <h1 class="reveal">Are your hearts <em>in sync?</em></h1>
+      <p class="lead reveal">Sit side by side in front of one webcam. In about four minutes, Ghostbeat Together finds both of your heartbeats in the tiny colour changes of your skin, watches you both breathe, and tells you if your hearts and breaths moved together more than chance would give, and who led whom.</p>
+      <div class="row hero-cta reveal"><a class="btn primary" href="#try">Try it now</a><a class="btn" href="#example">See an example result</a></div>
+      <p class="tiny muted reveal">Needs a laptop or phone camera and good light. No watch, no sensors, no account. The video never leaves this tab. For fun, learning and wellness, not a medical test.</p>
     </div>
   </section>
 
@@ -226,17 +233,23 @@
   </section>
 </main>
 
-<footer class="band tight">
-  <div class="wrap foot">
-    <div>
-      <p class="made">Made by <em>Kaustav Sharma</em></p>
-      <p class="tiny muted" style="margin:0">Not a medical device: Ghostbeat Together does not diagnose, treat or monitor any condition. Pulse from skin colour uses the POS method (Wang, den Brinker, Stuijk and de Haan, IEEE Transactions on Biomedical Engineering, 2017). Tests use the CEBS database on PhysioNet (Garcia-Gonzalez and colleagues, Open Data Commons Attribution licence). Code under Apache 2.0.</p>
+<footer class="foot-x">
+  <div class="wrap">
+    <div class="foot-grid-x">
+      <div>
+        <p class="made">Made by <em>Kaustav Sharma</em></p>
+        <p class="tiny muted">Biomedical engineering student, Melbourne. Not a medical device: Ghostbeat does not diagnose, treat or monitor any condition.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="index.html#overview">Overview</a></li><li><a href="index.html#try">Try it</a></li><li><a href="together.html">Together</a></li></ul></div>
+      <div><h4>Science</h4><ul><li><a href="index.html#real">Real results</a></li><li><a href="index.html#method">Method</a></li><li><a href="index.html#roadmap">Roadmap</a></li></ul></div>
+      <div><h4>Open</h4><ul><li><a href="https://github.com/kaustavs101010/ghostbeat" rel="noopener">GitHub</a></li><li><a href="index.html#open">Cite it</a></li><li><a href="index.html#privacy">Privacy</a></li></ul></div>
     </div>
-    <div class="row"><a class="btn quiet" href="https://github.com/kaustavs101010/ghostbeat" rel="noopener">GitHub</a><a class="btn" href="index.html">Ghostbeat for EEG</a></div>
+    <p class="tiny muted foot-base-x">Not a medical device: Ghostbeat Together does not diagnose, treat or monitor any condition. Pulse from skin colour uses the POS method (Wang, den Brinker, Stuijk and de Haan, IEEE Transactions on Biomedical Engineering, 2017). Tests use the CEBS database on PhysioNet (Garcia-Gonzalez and colleagues, Open Data Commons Attribution licence). Code under Apache 2.0.</p>
   </div>
 </footer>
 
-<script src="together-core.js?v=0.7.0"></script>
-<script src="together.js?v=0.7.0"></script>
+<script src="together-core.js?v=0.8.0"></script>
+<script src="together.js?v=0.8.0"></script>
+<script src="site.js?v=0.8.0"></script>
 </body>
 </html>

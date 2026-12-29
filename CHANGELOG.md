@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 (30 Dec 2026): a new look, and tabs
+- The site is redesigned: a dark night theme, Instrument Serif headlines, Hanken Grotesk text and JetBrains Mono labels, all served from the site itself (no outside font servers, so the strict security policy still holds).
+- Tabs across the top: Overview, Try it, Research, Together, Open source and FAQ. They are views of one page, so the analysis keeps running while you move between them, and every old link (#app, #real, #faq and so on) still lands in the right place.
+- New hero with the live heartbeat strip in a framed screen, a menu for phones, gentle reveal motion that turns off when the device asks for reduced motion.
+- Ghostbeat Together uses the same header, footer and look.
+- Nothing in the method, the numbers or the tests changed.
+
 ## 0.7.0 (29 Dec 2026): Ghostbeat Together, no EEG needed
 - New page `together.html`: two people, one webcam, about four minutes. Settle, Apart (60 s), Breathe together (60 s, a 4 s in, 6 s out guide), Eye contact (2 min).
 - Pulse for each person from skin colour (POS), beat by beat heart rate with a pulse shape check; breathing from shoulder movement in a band fixed in the frame (so head movement doesn't leak in), with the face height as a back up.
