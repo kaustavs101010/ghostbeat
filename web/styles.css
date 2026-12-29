@@ -350,3 +350,35 @@ code { overflow-wrap: anywhere; }
 .or::before, .or::after { content: ""; display: inline-block; width: 60px; height: 1px; background: var(--rule); vertical-align: middle; margin: 0 12px; }
 .drop .muted a { color: var(--red); }
 @media (max-width: 620px) { .samples { grid-template-columns: 1fr; } }
+
+/* Remove the heart: save a clean copy (0.6.0) */
+.cleanbox { margin-top: 24px; padding: 20px 22px; border: 1px solid var(--rule); border-left: 3px solid var(--red); border-radius: var(--radius); background: var(--paper-2);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; }
+.cleanbox .who { margin: 0 0 6px; font: 400 24px/1.15 var(--serif); }
+.cleanbox p.muted { margin: 0; }
+.cleanbox .clean-out { grid-column: 1 / -1; }
+.cleanbox .clean-out:empty { display: none; }
+.cleanbox .clean-out table { margin-top: 6px; }
+.btn[disabled] { opacity: 0.75; cursor: progress; }
+.btn[hidden] { display: none; }
+.cleanbox .done-line { margin: 14px 0 0; }
+.cleanbox .clean-out .row { margin-top: 18px; }
+.cleanbox .chart { margin-top: 18px; }
+@media (max-width: 640px) { .cleanbox { grid-template-columns: minmax(0, 1fr); } .cleanbox .btn { width: 100%; } }
+
+/* Print or save as PDF: only the results, on plain paper. */
+@media print {
+  @page { margin: 16mm; }
+  :root { color-scheme: light; }
+  body { background: #fff; color: #111; font-size: 11pt; }
+  .top, .foot, footer, main > section:not(#app), #app .head > p, .steps, #pChoose, #pWork, #pError, .actions, .cleanbox > .btn, #cleanLink { display: none !important; }
+  #app { padding: 0 !important; background: #fff !important; }
+  #app .head { display: block; margin-bottom: 12px; }
+  #app .head h2 { font-size: 0; }
+  #app .head h2::after { content: "Ghostbeat report"; font-size: 24pt; }
+  .app { border: 0 !important; box-shadow: none !important; padding: 0 !important; background: #fff !important; }
+  .tiles, table, svg.chart, .cleanbox { break-inside: avoid; }
+  .cleanbox { background: #fff; }
+  a { color: inherit; text-decoration: none; }
+  #pDone::after { content: "Made with Ghostbeat (kaustavs101010.github.io/ghostbeat). Not a medical device: for research, education and wellness only."; display: block; margin-top: 18px; font-size: 9pt; color: #555; }
+}

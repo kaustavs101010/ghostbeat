@@ -26,7 +26,7 @@
 
   // ------------------------------------------------------------ content
   const USES = [
-    ["EEG researchers", "See which channels carry the heart and how much, then remove it with the toolkit's clean command before any brain analysis.", "Works now"],
+    ["EEG researchers", "See which channels carry the heart and how much, then save a copy with the heart removed, right in the browser, before any brain analysis.", "Works now"],
     ["Sleep labs", "The health check flags flat, clipped, humming or heart contaminated channels before anyone spends hours scoring a bad recording.", "Works now"],
     ["Wearable and headband makers", "Measure how much heart reaches each electrode. It decides whether heart rate from the headband alone is possible, more than the algorithm does.", "Works now"],
     ["Sleep scientists", "Time the heart against the brain at every wake up, night by night and group by group, with 95% intervals. Tested on 24 real nights.", "Works now"],
@@ -36,9 +36,9 @@
   $("useList").innerHTML = USES.map(([who, what, stage]) => `<div><span class="stage-tag${/planned/i.test(stage) ? " later" : ""}">${stage}</span><p class="who">${who}</p><p class="muted small" style="margin:0">${what}</p></div>`).join("");
 
   const ROAD = [
-    ["Now", "Tested on 24 real nights. Open source on GitHub. Heart leak meter, heart blip remover, channel health check, honest heartbeat finding and heart versus brain timing.", true],
+    ["Now", "Tested on 24 real nights. Open source on GitHub. Heart leak meter, heart blip remover in the browser and the toolkit, channel health check, honest heartbeat finding and heart versus brain timing.", true],
     ["Next", "Run all 108 CAP nights, including narcolepsy and epilepsy, and test other public sleep databases with different electrode layouts.", false],
-    ["Then", "Train a small neural network on real nights, with the heart channel as its teacher, to catch fainter heartbeats. Let the web app save a cleaned recording.", false],
+    ["Then", "Train a small neural network on real nights, with the heart channel as its teacher, to catch fainter heartbeats.", false],
     ["Later", "Pro reports, and work with headband makers on electrode placement.", false],
   ];
   $("roadList").innerHTML = ROAD.map(([when, what, now]) => `<div class="${now ? "now" : ""}"><p class="when">${when}</p><p class="muted small">${what}</p></div>`).join("");
@@ -49,7 +49,7 @@
     ["Which files work?", "EDF, EDF+ and BDF files (BDF is the 24 bit version used by OpenBCI and BioSemi), the standard formats for sleep studies and EEG headsets, up to 2 GB. Channels need at least 100 samples a second and a minute of recording."],
     ["Does my file get uploaded?", "No. It is read inside this browser tab. The page's security policy blocks it from talking to any other server, and nothing is stored after you close the tab."],
     ["How accurate is it?", "It depends on how strong the heart is in your brain channels. On practice nights, where the heart signal is strong, it finds about 98% of heartbeats. On 24 real lab nights it was usually too faint to catch beat by beat, so Ghostbeat marked those nights unsure. On nights where it was sure, it was right almost every time. If your file has a heart channel, Ghostbeat checks itself against it and shows the heart leak for every channel."],
-    ["Can it remove the heart from my EEG?", "Yes, with the Python toolkit: ghostbeat clean in.edf out.edf saves a copy with the heart blip removed from every brain channel, using the file's own heart channel. The original file is never changed."],
+    ["Can it remove the heart from my EEG?", "Yes, if the file has a heart (ECG) channel. After an analysis, press Save a clean copy under the heart leak meter: Ghostbeat subtracts the average heart blip at every beat from each brain channel and saves a new EDF or BDF file, right in your browser. The Python toolkit does the same for whole folders: ghostbeat clean in.edf out.edf. The original file is never changed."],
     ["What does the health check look for?", "Flat channels (a loose or dead electrode), clipping (the signal hitting its limits), mains hum at 50 or 60 Hz, and the heart leaking into a brain channel."],
     ["Why does one electrode work better than others?", "A channel measured against the ear or mastoid (such as C4-A1) picks up the heart's electric field far more than one measured between two nearby scalp spots (such as C4-P4). Ghostbeat tries those channels first."],
     ["Who made this?", "Kaustav Sharma, a biomedical engineering student in Melbourne."],
@@ -318,7 +318,7 @@
   }
   const fmtBytes = (b) => (b > 1e9 ? `${(b / 1e9).toFixed(2)} GB` : b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`);
 
-  let worker = null, watchdog = 0, lastResult = null, lastName = "";
+  let worker = null, watchdog = 0, lastResult = null, lastName = "", lastSource = null, lastBase = "recording";
   function stopWorker() { if (worker) { worker.terminate(); worker = null; } clearTimeout(watchdog); }
   function fail(message) { stopWorker(); $("eMsg").textContent = message; show("error"); $("retry").focus(); }
   function progress(p, stage) {
@@ -344,11 +344,11 @@
     show(2); $("wName").textContent = f.name; $("wSize").textContent = fmtBytes(f.size); progress(0.01, "Opening the file");
     let buf;
     try { buf = await f.arrayBuffer(); } catch { return fail("This device ran out of memory opening the file. Try a shorter recording."); }
-    run(buf, f.name);
+    run(buf, f.name, () => f.arrayBuffer(), f.name.replace(/\.(edf|bdf)$/i, ""));
   }
 
-  function run(buf, name) {
-    stopWorker(); lastName = name;
+  function run(buf, name, source, base) {
+    stopWorker(); stopClean(); lastName = name; lastSource = source || null; lastBase = base || "recording";
     try { worker = new Worker("worker.js"); } catch { return fail("This browser blocked the analysis. Try a recent version of Chrome, Safari, Edge or Firefox."); }
     worker.onmessage = ({ data: m }) => {
       if (!m || typeof m !== "object") return;
@@ -414,10 +414,12 @@
       }).join("")}</tbody>`;
       const top = lk[0], strong = lk.filter((c) => c.level === "strong" || c.level === "clear");
       $("rLeakNote").textContent = strong.length
-        ? `${strong.length} of ${lk.length} brain channels ${strong.length === 1 ? "carries" : "carry"} a clear heart blip. ${top.label} carries the most: its heart blip is ${rel(top.leakRatio)} the size of its normal brainwaves. Clean these channels (the toolkit's clean command does it) or leave them out before brain analysis.`
+        ? `${strong.length} of ${lk.length} brain channels ${strong.length === 1 ? "carries" : "carry"} a clear heart blip. ${top.label} carries the most: its heart blip is ${rel(top.leakRatio)} the size of its normal brainwaves. Save a clean copy below, or leave these channels out of brain analysis.`
         : `No brain channel carries much of the heart. ${top.label} carries the most: its heart blip is ${rel(top.leakRatio)} the size of its normal brainwaves.`;
     }
     drawLeak();
+    $("rClean").hidden = !(m.ecg && lk.length && lastSource);
+    $("cleanBtn").disabled = false; $("cleanBtn").hidden = false; $("cleanBtn").textContent = "Save a clean copy"; $("cleanOut").innerHTML = "";
 
     const r = m.rhythm;
     $("rRhythmWrap").hidden = !r;
@@ -454,6 +456,59 @@
   const nightRO = new ResizeObserver(drawNight);
   nightRO.observe($("rChart"));
 
+  // Remove the heart: a second worker run that returns a copy of the file.
+  let cleaner = null, cleanUrl = "";
+  function stopClean() {
+    if (cleaner) { cleaner.terminate(); cleaner = null; }
+    if (cleanUrl) { URL.revokeObjectURL(cleanUrl); cleanUrl = ""; }
+  }
+  function cleanFailed(message) {
+    stopClean(); $("cleanBtn").disabled = false; $("cleanBtn").textContent = "Try again";
+    $("cleanOut").innerHTML = `<p class="note">${esc(message)}</p>`;
+  }
+  $("cleanBtn").addEventListener("click", async () => {
+    if (!lastSource) return;
+    stopClean();
+    const btn = $("cleanBtn"); btn.disabled = true; btn.textContent = "Removing the heart";
+    $("cleanOut").innerHTML = "";
+    let buf;
+    try { buf = await lastSource(); } catch { return cleanFailed("The file couldn't be read again. Choose it once more and try again."); }
+    try { cleaner = new Worker("worker.js"); } catch { return cleanFailed("This browser blocked the cleaning step."); }
+    cleaner.onmessage = ({ data: m }) => {
+      if (!m || typeof m !== "object") return;
+      if (m.type === "progress") btn.textContent = `Removing the heart, ${Math.round(m.p * 100)}%`;
+      else if (m.type === "error") cleanFailed(m.message);
+      else if (m.type === "cleaned") {
+        cleaner.terminate(); cleaner = null;
+        const ext = m.bdf ? "bdf" : "edf", fileName = `${lastBase}_heart-removed.${ext}`;
+        cleanUrl = URL.createObjectURL(new Blob([m.buf], { type: "application/octet-stream" }));
+        const ratio = (v) => (Number.isFinite(v) ? (v >= 1 ? `${v.toFixed(1)} times` : `${Math.round(v * 100)}%`) : "not measured");
+        const rows = m.report.map((c) => `<tr><td>${esc(c.label)}</td><td>${esc(ratio(c.before))}</td><td><b>${esc(ratio(c.after))}</b></td></tr>`).join("");
+        const topC = m.report.filter((c) => c.shapeBefore && c.shapeAfter).sort((a, b) => (b.before || 0) - (a.before || 0))[0];
+        $("cleanOut").innerHTML = `<p class="small done-line">Done. The heart blip was removed at ${esc(m.beats.toLocaleString())} heartbeats in ${m.report.length} brain ${m.report.length === 1 ? "channel" : "channels"}.</p>
+          <div class="scroll"><table class="stack"><thead><tr><th>Brain channel</th><th>Heart leak before</th><th>Heart leak after</th></tr></thead><tbody>${rows}</tbody></table></div>
+          ${topC ? `<svg class="chart" id="cleanChart" role="img" aria-label="The average heart blip in ${esc(topC.label)} before and after cleaning" style="height:190px"></svg><div class="legend"><span style="--c:var(--red)">${esc(topC.label)} before</span><span style="--c:#8a8f98">After cleaning</span></div>` : ""}
+          <p class="row"><a class="btn primary" id="cleanLink" download="${esc(fileName)}" href="${cleanUrl}">Download ${esc(fileName)}</a></p>`;
+        btn.textContent = "Saved"; btn.hidden = true;
+        lastClean = topC || null; drawClean();
+        $("cleanLink").click();
+      }
+    };
+    cleaner.onerror = (e) => { e.preventDefault?.(); cleanFailed("Something went wrong while cleaning this file."); };
+    cleaner.postMessage({ mode: "clean", buf }, [buf]);
+  });
+
+  let lastClean = null;
+  function drawClean() {
+    const c = lastClean, svg = $("cleanChart"); if (!c || !svg) return;
+    const ser = (sh, color, width) => ({ x: sh.map((p) => p[0]), y: sh.map((p) => p[1]), color, width });
+    lineChart(svg, [ser(c.shapeAfter, "#8a8f98", 2), ser(c.shapeBefore, cssVar("--red"), 2.4)],
+      { yLabel: `Average heart blip, ${c.label} (microvolts)`, xFmt: (v) => `${v} ms`, xStep: 100 });
+  }
+  new ResizeObserver(() => drawClean()).observe($("rClean"));
+
+  $("printBtn").addEventListener("click", () => window.print());
+
   // Copy results as plain text (tab separated), with a fallback if the clipboard is refused.
   $("copy").addEventListener("click", async () => {
     const m = lastResult; if (!m) return;
@@ -471,7 +526,7 @@
     try { await navigator.clipboard.writeText(lines.join("\n")); $("copyMsg").textContent = "Copied. Paste it into a spreadsheet."; }
     catch { $("copyMsg").textContent = "Copying was blocked here. Select the table and copy it instead."; }
   });
-  $("again").addEventListener("click", () => { lastResult = null; show(1); $("drop").focus(); });
+  $("again").addEventListener("click", () => { lastResult = null; stopClean(); show(1); $("drop").focus(); });
   $("retry").addEventListener("click", () => { show(1); $("drop").focus(); });
   $("cancel").addEventListener("click", () => { stopWorker(); show(1); $("drop").focus(); });
 
@@ -496,14 +551,15 @@
       const r = await fetch("practice-night.json"); if (!r.ok) throw new Error();
       const j = await r.json(), s = atob(j.base64), u = new Uint8Array(s.length);
       for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-      run(u.buffer, "the practice night");
+      run(u.buffer.slice(0), "the practice night", async () => u.buffer.slice(0), "ghostbeat-practice-night");
     } catch { fail("The practice night didn't load. Reloading the page usually fixes this."); }
   }
   async function realNight() {
     show(2); $("wName").textContent = "Real sleep lab night"; $("wSize").textContent = "CAP Sleep Database, night ins3, 30 minutes"; progress(0.01, "Loading the real night");
     try {
       const r = await fetch("real-night-ins3.edf"); if (!r.ok) throw new Error();
-      run(await r.arrayBuffer(), "the real night");
+      const b = await r.arrayBuffer();
+      run(b.slice(0), "the real night", async () => b.slice(0), "cap-ins3-30min");
     } catch { fail("The real night didn't load. Reloading the page usually fixes this."); }
   }
   $("practice").addEventListener("click", practiceNight);
@@ -514,7 +570,7 @@
   }));
 
   // Redraw charts when the viewer switches light and dark.
-  new MutationObserver(() => { drawWake(); drawNight(); drawLeak(); drawRealChart(); drawLeakScatter(); drawAvg(); if (demo) drawPlanted(); drawStrip(); })
+  new MutationObserver(() => { drawWake(); drawNight(); drawLeak(); drawClean(); drawRealChart(); drawLeakScatter(); drawAvg(); if (demo) drawPlanted(); drawStrip(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { drawWake(); drawNight(); drawLeak(); drawRealChart(); drawLeakScatter(); drawStrip(); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { drawWake(); drawNight(); drawLeak(); drawClean(); drawRealChart(); drawLeakScatter(); drawStrip(); });
 }

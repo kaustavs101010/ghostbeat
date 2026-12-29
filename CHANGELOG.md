@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (29 Dec 2026): remove the heart, right in the browser
+- New "Save a clean copy" in the web app: after an analysis of a file with a heart channel, Ghostbeat subtracts the average heart blip at every beat from each brain channel and downloads a new EDF or BDF file. The header, the heart channel and every other channel are copied unchanged. It runs in the tab like everything else; nothing is uploaded.
+- Before and after table and chart: on the built in real night, the heart leak in C4-A1 drops from 3.6 times the brainwaves to 13% (the Python toolkit gets 10% on the same file).
+- New "Print or save as PDF" button: a clean one to three page report of the results.
+- Same method as the toolkit's `ghostbeat clean`, now in the browser code too (`removeHeartbeats`, and a writer that keeps the file's own scaling and digital range).
+- 3 new browser tests (20 in all): byte for byte write back, blip removal on a known answer, and the clean step end to end.
+
 ## 0.5.1 (26 Dec 2026): easy to try, honest about equipment
 - New "What you need" section: trying it needs nothing; your own night needs a brainwave (EEG) recording, not a stethoscope or smartwatch; where recordings come from (sleep clinics, Emotiv, OpenBCI, Muse, PhysioNet).
 - New built in real night: a 30 minute EDF excerpt of CAP night ins3, one press from the top of the page.

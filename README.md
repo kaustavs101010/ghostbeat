@@ -40,7 +40,7 @@ The web app opens with real brainwave snippets from a sleeping person, each line
 |---|---|
 | `web/` | The browser app. Reads EDF and BDF files inside the tab; nothing is uploaded. |
 | `ghostbeat/` | The Python toolkit: the same methods, plus batch reports, cleaning and the wake up timing. |
-| `tests/`, `web/tests/` | 44 Python tests and 17 browser code tests, run on every change. |
+| `tests/`, `web/tests/` | 44 Python tests and 20 browser code tests, run on every change. |
 | `results/cap24/` | Tables and charts from the 24 real nights. |
 | `results/practice/` | Results from made up practice nights with known answers. |
 | `docs/WRITEUP.md` | Short research write up. |
@@ -49,7 +49,11 @@ The web app opens with real brainwave snippets from a sleeping person, each line
 ## Features
 
 - **Heart leak meter.** Averages every brain channel around the real heartbeats and reports how big the heart blip is next to the brainwaves.
-- **Heart blip remover.** `ghostbeat clean in.edf out.edf` saves a copy with the heart blip removed from every brain channel. The original is never changed.
+- **Heart blip remover.** In the web app, press **Save a clean copy** after an analysis to download the recording with the heart blip removed from every brain channel (on the built in real night, C4-A1 drops from 3.6 times the brainwaves to 13%). In the toolkit, `ghostbeat clean in.edf out.edf` does the same. The original is never changed.
+- **Printable report.** Print or save the results as a PDF from the web app.
+
+![Save a clean copy: the heart leak in each brain channel before and after, and the average heart blip disappearing](docs/images/remove-the-heart.png)
+
 - **Heartbeat from brainwaves.** Finds beats with no heart sensor and marks each 30 seconds as sure or unsure. A night with too few sure stretches is marked unsure as a whole.
 - **Heart versus brain at wake ups.** Night averaged timing with 95% intervals, and a group comparison.
 - **Recording health check.** Flags flat, clipped, humming and heart contaminated channels.

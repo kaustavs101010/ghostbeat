@@ -213,3 +213,53 @@ test("reads 24 bit BDF files (BioSemi, OpenBCI) with the right values", () => {
   let worst = 0; for (let i = 0; i < n; i++) worst = Math.max(worst, Math.abs(x[i] - data[i]));
   assert.ok(worst < 0.05, `max error ${worst}`);
 });
+
+test("writing values back gives a byte for byte copy, and changes land where they belong", () => {
+  const { eeg, ecg } = synth(120, 256, 0.05, 62, 5);
+  const buf = makeEDF([{ label: "C4-A1", fs: 256, data: eeg }, { label: "ECG", fs: 256, data: ecg }]);
+  const e = G.readEDF(buf), copy = buf.slice(0);
+  e.write(copy, 0, e.read(0)); e.write(copy, 1, e.read(1));
+  assert.deepStrictEqual(new Uint8Array(copy), new Uint8Array(buf));
+  const shifted = e.read(0).map(v => v + 50);
+  e.write(copy, 0, shifted);
+  const back = G.readEDF(copy);
+  assert.ok(Math.abs(back.read(0)[1000] - shifted[1000]) < 0.2);
+  assert.deepStrictEqual(back.read(1), e.read(1));
+  const huge = new Float32Array(eeg.length).fill(1e9);       // held inside the digital range, never wrapped
+  e.write(copy, 0, huge);
+  assert.ok(Math.abs(G.readEDF(copy).read(0)[5] - 3200) < 0.2);
+  assert.throws(() => e.write(new ArrayBuffer(10), 0, eeg), e => e.name === "GhostbeatError");
+});
+
+test("removing the heart blip leaves the brainwaves and takes the blip away", () => {
+  const { eeg, beats } = synth(600, 256, 0.08, 62, 9), clean = synth(600, 256, 0, 62, 9).eeg;
+  const y = G.removeHeartbeats(eeg, beats, 256);
+  const before = G.heartLeak(eeg, 256, beats).leakRatio, after = G.heartLeak(y, 256, beats).leakRatio;
+  assert.ok(after < 0.25 * before, `${before} -> ${after}`);
+  let err = 0, sig = 0;
+  for (let i = 0; i < y.length; i++) { err += (y[i] - clean[i]) ** 2; sig += clean[i] ** 2; }
+  assert.ok(err / sig < 0.02, `left over ${err / sig}`);
+  assert.strictEqual(eeg.length, y.length);
+});
+
+test("the clean worker returns a valid copy with the heart removed and the heart channel untouched", () => {
+  const vm = require("node:vm");
+  const { eeg, ecg, beats } = synth(400, 256, 0.08, 62, 11);
+  const buf = makeEDF([{ label: "C4-A1", fs: 256, data: eeg }, { label: "ECG", fs: 256, data: ecg }]);
+  const sent = [];
+  const ctx = { postMessage: (m) => sent.push(m), Float32Array, Float64Array, Uint8Array, Int16Array, DataView, ArrayBuffer, Math, Set, Array, Number, Object, String, Error };
+  ctx.self = ctx; ctx.importScripts = (f) => vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx);
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "worker.js"), "utf8"), ctx);
+  ctx.onmessage({ data: { mode: "clean", buf } });
+  const done = sent.find(m => m.type === "cleaned");
+  assert.ok(done, JSON.stringify(sent.filter(m => m.type === "error")));
+  assert.strictEqual(done.report.length, 1);
+  assert.ok(done.report[0].after < 0.25 * done.report[0].before, JSON.stringify(done.report));
+  const out = G.readEDF(done.buf);
+  assert.deepStrictEqual(out.read(1), G.readEDF(buf).read(1));
+  assert.ok(G.heartLeak(out.read(0), 256, beats).leakRatio < 0.25 * G.heartLeak(G.readEDF(buf).read(0), 256, beats).leakRatio);
+  sent.length = 0;
+  ctx.onmessage({ data: { mode: "clean", buf: makeEDF([{ label: "C4-A1", fs: 256, data: eeg }]) } });
+  assert.ok(sent.some(m => m.type === "error" && /no heart/i.test(m.message)));
+});
