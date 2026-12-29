@@ -6,9 +6,9 @@ authors:
   - family-names: Sharma
     given-names: Kaustav
     affiliation: "Monash University (student project)"
-version: 0.8.0
+version: 0.9.0
 license: Apache-2.0
-date-released: 2026-12-29
+date-released: 2026-12-30
 keywords:
   - EEG
   - ECG

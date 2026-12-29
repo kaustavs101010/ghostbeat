@@ -253,7 +253,7 @@
     avgCv.width = Math.max(1, r.width * dpr); avgCv.height = Math.max(1, r.height * dpr);
     const W = r.width, H = r.height, c = avgCtx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     const fs = avgData.fs, pre = avgData.pre, segs = avgData.channels[avgCh], L = segs[0].length, st = avgStats();
-    const scale = (0.36 * H) / 30, X = (i) => (i / (L - 1)) * W, mid = H * 0.5;
+    const scale = (0.36 * H) / 40, X = (i) => (i / (L - 1)) * W, mid = H * 0.5;
     // time grid every 100 ms and the heartbeat line
     c.lineWidth = 1;
     for (let ms = -300; ms <= 400; ms += 100) {
@@ -299,6 +299,8 @@
   new ResizeObserver(drawAvg).observe(avgCv);
   // Play once by itself the first time the demo scrolls into view.
   let avgSeen = false;
+  // On wide screens the scroll position drives the slider instead (see site.js).
+  if (avgCv.closest("[data-scrub]") && matchMedia("(min-width: 761px)").matches) avgSeen = true;
   new IntersectionObserver((e) => { if (e[0].isIntersecting && !avgSeen && avgData && !reduceMotion) { avgSeen = true; play(); } }, { threshold: 0.5 }).observe(avgCv);
 
   $("copyCite").addEventListener("click", async () => {
@@ -349,7 +351,7 @@
 
   function run(buf, name, source, base) {
     stopWorker(); stopClean(); lastName = name; lastSource = source || null; lastBase = base || "recording";
-    try { worker = new Worker("worker.js?v=0.8.0"); } catch { return fail("This browser blocked the analysis. Try a recent version of Chrome, Safari, Edge or Firefox."); }
+    try { worker = new Worker("worker.js?v=0.9.0"); } catch { return fail("This browser blocked the analysis. Try a recent version of Chrome, Safari, Edge or Firefox."); }
     worker.onmessage = ({ data: m }) => {
       if (!m || typeof m !== "object") return;
       if (m.type === "progress") progress(m.p, `${m.stage}`);
@@ -473,7 +475,7 @@
     $("cleanOut").innerHTML = "";
     let buf;
     try { buf = await lastSource(); } catch { return cleanFailed("The file couldn't be read again. Choose it once more and try again."); }
-    try { cleaner = new Worker("worker.js?v=0.8.0"); } catch { return cleanFailed("This browser blocked the cleaning step."); }
+    try { cleaner = new Worker("worker.js?v=0.9.0"); } catch { return cleanFailed("This browser blocked the cleaning step."); }
     cleaner.onmessage = ({ data: m }) => {
       if (!m || typeof m !== "object") return;
       if (m.type === "progress") btn.textContent = `Removing the heart, ${Math.round(m.p * 100)}%`;

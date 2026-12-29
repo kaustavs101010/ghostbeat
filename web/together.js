@@ -382,7 +382,7 @@
   $("saveCard").addEventListener("click", saveCard);
   window.addEventListener("pagehide", camOff);
 
-  fetch("together-example.json?v=0.8.0").then((r) => (r.ok ? r.json() : null)).then((res) => { if (res) render(res, $("exampleResult"), true); else $("exampleResult").innerHTML = '<p class="muted">The example could not be loaded.</p>'; }).catch(() => { $("exampleResult").innerHTML = '<p class="muted">The example could not be loaded.</p>'; });
+  fetch("together-example.json?v=0.9.0").then((r) => (r.ok ? r.json() : null)).then((res) => { if (res) render(res, $("exampleResult"), true); else $("exampleResult").innerHTML = '<p class="muted">The example could not be loaded.</p>'; }).catch(() => { $("exampleResult").innerHTML = '<p class="muted">The example could not be loaded.</p>'; });
 
   // for the automatic browser test
   window.__together = { state: () => ({ running, frames: frames.length, seats: !!seats, result: lastResult }) };

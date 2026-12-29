@@ -11,7 +11,7 @@ from .leak import heart_leak, is_referenced
 from .wake import (wake_events, heart_rate_curve, brain_activity_curve, onset_time,
                    head_starts, event_average, bootstrap_median, curve_onset, average_head_start)
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 __all__ = [
     "GhostbeatError", "detect_r_peaks_ecg", "find_heartbeats_in_eeg", "periodicity_score",
     "remove_heartbeats", "score_beats", "heart_rate_error", "wake_events", "heart_rate_curve",

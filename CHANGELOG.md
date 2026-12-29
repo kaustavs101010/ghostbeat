@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 (30 Dec 2026): an editorial redesign
+- New look: cool white paper, black ink and one pulse red, with Bodoni Moda headlines, Archivo text and Martian Mono numbers, all served from the site itself. Square corners, no rounded cards.
+- The opening screen is the live night itself, full width, with the headline under it. Its full stop beats at the heart rate Ghostbeat is reading from the brainwave.
+- The averaging demo is now a scroll scene on wide screens: scrolling adds heartbeats to the average, from 1 to 400, and the hidden blip appears. On phones it stays a slider with Play.
+- Ghostbeat Together gets a red band with two pulses that fall into step. Who it is for is now an editorial list.
+- One small change in the app code: the averaging chart scale was widened so a single snippet is no longer cut off. Nothing in the method, the numbers or the tests changed.
+
 ## 0.8.0 (30 Dec 2026): a new look, and tabs
 - The site is redesigned: a dark night theme, Instrument Serif headlines, Hanken Grotesk text and JetBrains Mono labels, all served from the site itself (no outside font servers, so the strict security policy still holds).
 - Tabs across the top: Overview, Try it, Research, Together, Open source and FAQ. They are views of one page, so the analysis keeps running while you move between them, and every old link (#app, #real, #faq and so on) still lands in the right place.
