@@ -5,7 +5,7 @@
  * remove the heart blip. Sends: progress, done, cleaned or error messages.
  * No network access is used or needed here.
  */
-importScripts("ghostbeat.js");
+importScripts("ghostbeat.js?v=0.6.0");   // versioned so a cached old copy is never mixed in
 const G = self.Ghostbeat;
 const MAX_SECONDS = 8 * 3600;   // analyse at most the first 8 hours
 const RANK_SECONDS = 20 * 60;   // channels are ranked on the first 20 minutes
