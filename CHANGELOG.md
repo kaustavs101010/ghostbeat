@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: a Home page
+- A new Home tab opens the site: a calm scroll story from night to morning. A night sky with the heartbeat drawn as the horizon, three short chapters (the heart hides in brain recordings, Ghostbeat finds it, what you get), how it works in three steps, four colour tiles and one closing button. Few numbers, plain words.
+- The old opening view is now the Tour tab, unchanged. Every old link still lands in the right place, and the logo goes to Home.
+- Ghostbeat Together gets a short opening above the tool: two pulses that fall into step, and two short chapters on how a camera sees a pulse and why it checks against chance.
+- Motion is gentle and stops for people who ask for reduced motion. New files: home.css and home.js. No change to the analysis code, the numbers or the tests.
+
 ## 0.9.0 (30 Dec 2026): an editorial redesign
 - New look: cool white paper, black ink and one pulse red, with Bodoni Moda headlines, Archivo text and Martian Mono numbers, all served from the site itself. Square corners, no rounded cards.
 - The opening screen is the live night itself, full width, with the headline under it. Its full stop beats at the heart rate Ghostbeat is reading from the brainwave.
